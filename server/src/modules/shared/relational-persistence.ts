@@ -3,6 +3,7 @@ import type { RelationalField, RelationalScreen } from "../relational-schema.js"
 import { RELATIONAL_SCREENS, RELATIONAL_SCREEN_ORDER } from "../relational-schema.js";
 import { HttpError } from "../../shared/errors/http-error.js";
 import { decryptSecret, encryptSecret } from "../../shared/services/secret-encryption.service.js";
+import { env } from "../../shared/config/env.js";
 
 type ModuleKey = "fo" | "fin" | "hr" | "mnt" | "pos" | "acr" | "hk" | "bqt" | "mm" | "gs";
 type DataRow = Record<string, unknown>;
@@ -16,7 +17,10 @@ function isEmpty(value: unknown): boolean {
 }
 
 function identifier(value: string): string {
-  return `\`${value.replace(/`/g, "``")}\``;
+  if (env.databaseProvider === "mysql") {
+    return `\`${value.replace(/`/g, "``")}\``;
+  }
+  return `"${value.replace(/"/g, '""')}"`;
 }
 
 function schemaFor(moduleKey: ModuleKey, screenKey: string): RelationalScreen {

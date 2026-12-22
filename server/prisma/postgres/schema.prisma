@@ -1,0 +1,2763 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator postgresTransfer {
+  provider = "prisma-client-js"
+  output   = "../generated/postgres-transfer"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ModuleKey {
+  gs
+  fo
+  pos
+  acr
+  fin
+  hk
+  bqt
+  mm
+  hr
+  mnt
+}
+
+enum UserRole {
+  ids_admin
+  property_user
+}
+
+model Property {
+  propertyCode         String           @id @map("property_code") @db.VarChar(30)
+  name                 String           @db.VarChar(120)
+  edition              String?          @db.VarChar(30)
+  activationExpiresAt  DateTime?        @map("activation_expires_at") @db.Date
+  frontOfficeRoomLimit Int?             @map("fo_room_limit")
+  posOutletLimit       Int?             @map("pos_outlet_limit")
+  banquetVenueLimit    Int?             @map("bqt_venue_limit")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+  modules              PropertyModule[]
+  sessions             ApiSession[]
+  users                AppUser[]
+
+  @@map("properties")
+}
+
+model PropertyModule {
+  propertyCode                        String                            @map("property_code") @db.VarChar(30)
+  moduleKey                           ModuleKey                         @map("module_key")
+  enabled                             Boolean                           @default(true)
+  version                             Int                               @default(1)
+  property                            Property                          @relation(fields: [propertyCode], references: [propertyCode], onDelete: Cascade)
+  rows                                ModuleRow[]
+  screenStates                        PropertyScreenState[]
+  foMealPlansRows                     FoMealPlans[]
+  foPlanRateMasterRows                FoPlanRateMaster[]
+  foRoomTypesRows                     FoRoomTypes[]
+  foRoomRateMasterRows                FoRoomRateMaster[]
+  foRoomMasterRows                    FoRoomMaster[]
+  foConnectingOppositeRoomsRows       FoConnectingOppositeRooms[]
+  foRoomFeaturesRows                  FoRoomFeatures[]
+  foRoomWiseFeaturesRows              FoRoomWiseFeatures[]
+  foCompanyTypesRows                  FoCompanyTypes[]
+  foBusinessSourcesRows               FoBusinessSources[]
+  foMarketSegmentsRows                FoMarketSegments[]
+  foGuestStatusRows                   FoGuestStatus[]
+  foReservationModeRows               FoReservationMode[]
+  foFlightMasterRows                  FoFlightMaster[]
+  foRevenueCodesRows                  FoRevenueCodes[]
+  foBillingInstructionsRows           FoBillingInstructions[]
+  foOutletSettlementsRows             FoOutletSettlements[]
+  foPayModesRows                      FoPayModes[]
+  foPaidOutReasonsRows                FoPaidOutReasons[]
+  foBlockReasonsRows                  FoBlockReasons[]
+  foVehicleDefinitionRows             FoVehicleDefinition[]
+  foGuestTraceRows                    FoGuestTrace[]
+  foGuestPreferencesRows              FoGuestPreferences[]
+  foCompanyProfileRows                FoCompanyProfile[]
+  foReservations1Rows                 FoReservations1[]
+  foReservations2Rows                 FoReservations2[]
+  foGuestHistory1Rows                 FoGuestHistory1[]
+  foGuestHistory2Rows                 FoGuestHistory2[]
+  finMainHeadsRows                    FinMainHeads[]
+  finSubHeadsRows                     FinSubHeads[]
+  finChartOfAccountsRows              FinChartOfAccounts[]
+  finSubLedgerRows                    FinSubLedger[]
+  finTransactionTypesRows             FinTransactionTypes[]
+  mntLocationsRows                    MntLocations[]
+  mntEquipmentCategoriesRows          MntEquipmentCategories[]
+  mntCostCategoriesRows               MntCostCategories[]
+  mntShiftsRows                       MntShifts[]
+  mntServiceTypesRows                 MntServiceTypes[]
+  mntServiceRhythmsRows               MntServiceRhythms[]
+  mntSkillsRows                       MntSkills[]
+  mntEmployeesRows                    MntEmployees[]
+  mntComplaintPrioritiesRows          MntComplaintPriorities[]
+  mntComplaintTypesRows               MntComplaintTypes[]
+  mntEquipmentMasterRows              MntEquipmentMaster[]
+  hrBankDefinitionsRows               HrBankDefinitions[]
+  hrBranchCodeDefinitionsRows         HrBranchCodeDefinitions[]
+  hrLanguageDefinitionsRows           HrLanguageDefinitions[]
+  hrGradeDefinitionsRows              HrGradeDefinitions[]
+  hrEdCodeDefinitionsRows             HrEdCodeDefinitions[]
+  hrAttendanceCodeDefinitionsRows     HrAttendanceCodeDefinitions[]
+  hrPropertyAttendanceDefinitionsRows HrPropertyAttendanceDefinitions[]
+  hrCategoryCodeDefinitionsRows       HrCategoryCodeDefinitions[]
+  hrEmployeeMaster1Rows               HrEmployeeMaster1[]
+  hrEmployeeMaster2Rows               HrEmployeeMaster2[]
+  hrEmployeeMaster3Rows               HrEmployeeMaster3[]
+  hrEmployeeMaster4Rows               HrEmployeeMaster4[]
+  foRoomWiseFeatureValueRows          FoRoomWiseFeatureValue[]
+  posSetupOutletsRows                 PosSetupOutlets[]
+  posOutletSessionsRows               PosOutletSessions[]
+  posOutletOrderTypesRows             PosOutletOrderTypes[]
+  posLinkOutletSessionsRows           PosLinkOutletSessions[]
+  posLinkOutletOrderTypesRows         PosLinkOutletOrderTypes[]
+  posNCDepartmentsRows                PosNCDepartments[]
+  posMenuGroupsRows                   PosMenuGroups[]
+  posServersRows                      PosServers[]
+  posTouchScreenGroupsRows            PosTouchScreenGroups[]
+  posTableMasterRows                  PosTableMaster[]
+  posKitchensRows                     PosKitchens[]
+  posOpenItemDefinitionsRows          PosOpenItemDefinitions[]
+  posMenuMasterRows                   PosMenuMaster[]
+  posGroupModifiersRows               PosGroupModifiers[]
+  posModifierMasterRows               PosModifierMaster[]
+  posLinkItemsGroupsRows              PosLinkItemsGroups[]
+  acrCompanyTypesRows                 AcrCompanyTypes[]
+  acrAgingDetailsRows                 AcrAgingDetails[]
+  acrCollectionExecutivesRows         AcrCollectionExecutives[]
+  acrCompanyProfilesRows              AcrCompanyProfiles[]
+  acrOpeningBalancesRows              AcrOpeningBalances[]
+  hkHouseKeepingStaffRows             HkHouseKeepingStaff[]
+  hkLaundryServiceTypesRows           HkLaundryServiceTypes[]
+  hkLaundryRateTypesRows              HkLaundryRateTypes[]
+  hkLaundryItemMasterRows             HkLaundryItemMaster[]
+  hkLaundryRateMasterRows             HkLaundryRateMaster[]
+  bqtBanquetBlockReasonsRows          BqtBanquetBlockReasons[]
+  bqtFloorRows                        BqtFloor[]
+  bqtItemTypeRows                     BqtItemType[]
+  bqtPosMenuGroupsRows                BqtPosMenuGroups[]
+  bqtReservationStatusRows            BqtReservationStatus[]
+  bqtBanquetMenuGroupsRows            BqtBanquetMenuGroups[]
+  bqtCategoryRows                     BqtCategory[]
+  bqtSubCategoryRows                  BqtSubCategory[]
+  bqtEquipmentMasterRows              BqtEquipmentMaster[]
+  bqtAssociatedRoomRows               BqtAssociatedRoom[]
+  bqtFunctionRoomFeaturesRows         BqtFunctionRoomFeatures[]
+  bqtFunctionRoomSetupStyleRows       BqtFunctionRoomSetupStyle[]
+  bqtCancellationPolicyRows           BqtCancellationPolicy[]
+  bqtFunctionRoom1Rows                BqtFunctionRoom1[]
+  bqtFunctionRoom2Rows                BqtFunctionRoom2[]
+  bqtFunctionRoom3Rows                BqtFunctionRoom3[]
+  bqtFunctionRoom4Rows                BqtFunctionRoom4[]
+  bqtEventTypesRows                   BqtEventTypes[]
+  bqtBanquetMenuMasterRows            BqtBanquetMenuMaster[]
+  bqtItemClassificationRows           BqtItemClassification[]
+  bqtServiceManagersRows              BqtServiceManagers[]
+  mmStoresCreationRows                MmStoresCreation[]
+  mmItemGroupsRows                    MmItemGroups[]
+  mmItemLocationsRows                 MmItemLocations[]
+  mmInventoryMasterRows               MmInventoryMaster[]
+  mmTermsOfPaymentRows                MmTermsOfPayment[]
+  mmVendorMasterRows                  MmVendorMaster[]
+  gsPropertyDetailsRows               GsPropertyDetails[]
+  gsAutoEmailCredentialsRows          GsAutoEmailCredentials[]
+  gsDepartmentsRows                   GsDepartments[]
+  gsCostCentersRows                   GsCostCenters[]
+  gsDesignationsRows                  GsDesignations[]
+  gsUnitOfMeasurementRows             GsUnitOfMeasurement[]
+  gsReasonCodesRows                   GsReasonCodes[]
+  gsCurrenciesRows                    GsCurrencies[]
+  gsExchangeRatesRows                 GsExchangeRates[]
+  gsTaxCodesRows                      GsTaxCodes[]
+  gsTaxStructuresRows                 GsTaxStructures[]
+  gsSetupCreditCardsRows              GsSetupCreditCards[]
+  gsReligionsRows                     GsReligions[]
+  gsOccupationsRows                   GsOccupations[]
+  gsUpiModeRows                       GsUpiMode[]
+  gsUserCreation1Rows                 GsUserCreation1[]
+  gsUserCreation2Rows                 GsUserCreation2[]
+  gsTaxStructuresTaxRows              GsTaxStructuresTax[]
+
+  @@id([propertyCode, moduleKey])
+  @@map("property_modules")
+}
+
+model ModuleScreen {
+  moduleKey      ModuleKey             @map("module_key")
+  screenKey      String                @map("screen_key") @db.VarChar(80)
+  displayName    String                @map("display_name") @db.VarChar(100)
+  visible        Boolean               @default(true)
+  rows           ModuleRow[]
+  propertyStates PropertyScreenState[]
+
+  @@id([moduleKey, screenKey])
+  @@map("module_screens")
+}
+
+model ModuleRow {
+  id             String         @id @default(uuid()) @db.Char(36)
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @map("module_key")
+  screenKey      String         @map("screen_key") @db.VarChar(80)
+  rowIndex       Int            @map("row_index")
+  data           Json
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade)
+  screen         ModuleScreen   @relation(fields: [moduleKey, screenKey], references: [moduleKey, screenKey], onDelete: Restrict)
+
+  @@unique([propertyCode, moduleKey, screenKey, rowIndex])
+  @@map("module_rows")
+}
+
+model ApiSession {
+  id             String   @id @default(uuid()) @db.Char(36)
+  tokenHash      String   @unique @map("token_hash") @db.Char(64)
+  propertyCode   String?  @map("property_code") @db.VarChar(30)
+  userId         String?  @map("user_id") @db.Char(36)
+  propertyUserId String?  @map("property_user_id") @db.Char(36)
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @map("created_at")
+  property       Property? @relation(fields: [propertyCode], references: [propertyCode], onDelete: Cascade)
+  user           AppUser? @relation("ApiSessionUserRelation", fields: [userId], references: [id], onDelete: Cascade)
+  propertyUser   AppUser? @relation("ApiSessionPropertyUserRelation", fields: [propertyUserId, propertyCode], references: [id, propertyCode], onDelete: Cascade, map: "api_sessions_property_user_property_fkey")
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@index([propertyUserId, propertyCode])
+  @@map("api_sessions")
+}
+
+model AppUser {
+  id               String          @id @default(uuid()) @db.Char(36)
+  propertyCode     String?         @map("property_code") @db.VarChar(30)
+  usernameScope    String          @map("username_scope") @db.VarChar(32)
+  username         String          @db.VarChar(40)
+  passwordHash     String          @map("password_hash") @db.VarChar(200)
+  role             UserRole        @default(property_user)
+  firstName        String?         @map("first_name") @db.VarChar(40)
+  lastName         String?         @map("last_name") @db.VarChar(40)
+  designation      String?         @db.VarChar(40)
+  blocked          Boolean         @default(false)
+  restrictedAt     DateTime?       @map("restricted_at") @db.Date
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  property         Property?       @relation(fields: [propertyCode], references: [propertyCode], onDelete: Cascade)
+  moduleGrants     AppUserModule[]
+  sessions         ApiSession[]    @relation("ApiSessionUserRelation")
+  propertySessions ApiSession[]    @relation("ApiSessionPropertyUserRelation")
+
+  @@unique([propertyCode, username])
+  @@unique([usernameScope, username], map: "app_users_username_scope_username_key")
+  @@unique([id, propertyCode], map: "app_users_id_property_code_key")
+  @@index([username, role])
+  @@map("app_users")
+}
+
+model AppUserModule {
+  userId    String    @map("user_id") @db.Char(36)
+  moduleKey ModuleKey @map("module_key")
+  user      AppUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, moduleKey])
+  @@map("app_user_modules")
+}
+
+model PropertyScreenState {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @map("module_key")
+  screenKey      String         @map("screen_key") @db.VarChar(80)
+  notApplicable  Boolean        @default(false) @map("not_applicable")
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade)
+  screen         ModuleScreen   @relation(fields: [moduleKey, screenKey], references: [moduleKey, screenKey], onDelete: Restrict)
+
+  @@id([propertyCode, moduleKey, screenKey])
+  @@map("property_screen_states")
+}
+
+model FoMealPlans {
+  propertyCode                       String             @map("property_code") @db.VarChar(30)
+  moduleKey                          ModuleKey          @default(fo) @map("module_key")
+  rowIndex                           Int                @map("row_index")
+  planCode                           String             @map("plan_code") @db.VarChar(3)
+  name                               String             @map("name") @db.VarChar(30)
+  shortName                          String             @map("short_name") @db.VarChar(10)
+  breakfast                          String             @map("breakfast") @db.VarChar(30)
+  lunch                              String             @map("lunch") @db.VarChar(30)
+  dinner                             String             @map("dinner") @db.VarChar(30)
+  foPlanRateMasterByPlanCodeRelation FoPlanRateMaster?  @relation("FoPlanRateMasterPlanCodeRelation")
+  foRoomRateMasterByMealPlanRelation FoRoomRateMaster[] @relation("FoRoomRateMasterMealPlanRelation")
+  foReservations2ByPlanCodeRelation  FoReservations2[]  @relation("FoReservations2PlanCodeRelation")
+  propertyModule                     PropertyModule     @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_meal_plans_property_module_fkey")
+
+  @@id([propertyCode, planCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_meal_plans")
+}
+
+model FoPlanRateMaster {
+  propertyCode     String         @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey      @default(fo) @map("module_key")
+  rowIndex         Int            @map("row_index")
+  planCode         String         @map("plan_code") @db.VarChar(3)
+  currency         String         @map("currency") @db.VarChar(3)
+  singleRate       Decimal        @map("single_rate") @db.Decimal(18, 2)
+  doubleRate       Decimal        @map("double_rate") @db.Decimal(18, 2)
+  tripleRate       Decimal?       @map("triple_rate") @db.Decimal(18, 2)
+  quadrupleRate    Decimal?       @map("quadruple_rate") @db.Decimal(18, 2)
+  extraAdult       Decimal?       @map("extra_adult") @db.Decimal(18, 2)
+  extraChild       Decimal?       @map("extra_child") @db.Decimal(18, 2)
+  planCodeRelation FoMealPlans    @relation("FoPlanRateMasterPlanCodeRelation", fields: [propertyCode, planCode], references: [propertyCode, planCode], onDelete: Restrict)
+  propertyModule   PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_plan_rate_master_property_module_fkey")
+
+  @@id([propertyCode, planCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_plan_rate_master")
+}
+
+model FoRoomTypes {
+  propertyCode                       String             @map("property_code") @db.VarChar(30)
+  moduleKey                          ModuleKey          @default(fo) @map("module_key")
+  rowIndex                           Int                @map("row_index")
+  roomTypeCode                       String             @map("room_type_code") @db.VarChar(3)
+  displaySequence                    Int                @map("display_sequence")
+  name                               String             @map("name") @db.VarChar(30)
+  shortName                          String             @map("short_name") @db.VarChar(10)
+  totalRooms                         Int                @map("total_rooms")
+  overBookingPct                     Decimal?           @map("over_booking_pct") @db.Decimal(5, 2)
+  maximumPax                         Int                @map("maximum_pax")
+  advancePct                         Decimal?           @map("advance_pct") @db.Decimal(5, 2)
+  cancellationPct                    Decimal?           @map("cancellation_pct") @db.Decimal(5, 2)
+  retentionChargePct                 Decimal?           @map("retention_charge_pct") @db.Decimal(5, 2)
+  groupCount                         Int?               @map("group_count")
+  foRoomRateMasterByRoomTypeRelation FoRoomRateMaster[] @relation("FoRoomRateMasterRoomTypeRelation")
+  foRoomMasterByRoomTypeRelation     FoRoomMaster[]     @relation("FoRoomMasterRoomTypeRelation")
+  foReservations1ByRoomTypeRelation  FoReservations1[]  @relation("FoReservations1RoomTypeRelation")
+  propertyModule                     PropertyModule     @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_room_types_property_module_fkey")
+
+  @@id([propertyCode, roomTypeCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_room_types")
+}
+
+model FoRoomRateMaster {
+  propertyCode     String         @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey      @default(fo) @map("module_key")
+  rowIndex         Int            @map("row_index")
+  rateCode         Int            @map("rate_code")
+  rateType         String         @map("rate_type") @db.VarChar(30)
+  description      String?        @map("description") @db.VarChar(30)
+  applicableFrom   DateTime       @map("applicable_from") @db.Date
+  applicableTo     DateTime       @map("applicable_to") @db.Date
+  currencyCode     String         @map("currency_code") @db.VarChar(3)
+  roomType         String         @map("room_type") @db.VarChar(3)
+  mealPlan         String         @map("meal_plan") @db.VarChar(3)
+  singleRate       Decimal        @map("single_rate") @db.Decimal(18, 2)
+  dblRate          Decimal        @map("dbl_rate") @db.Decimal(18, 2)
+  tripleRate       Decimal?       @map("triple_rate") @db.Decimal(18, 2)
+  quadRate         Decimal?       @map("quad_rate") @db.Decimal(18, 2)
+  extraAdult       Decimal?       @map("extra_adult") @db.Decimal(18, 2)
+  extraChild       Decimal?       @map("extra_child") @db.Decimal(18, 2)
+  srNo             Int            @map("sr_no")
+  roomTypeRelation FoRoomTypes    @relation("FoRoomRateMasterRoomTypeRelation", fields: [propertyCode, roomType], references: [propertyCode, roomTypeCode], onDelete: Restrict)
+  mealPlanRelation FoMealPlans    @relation("FoRoomRateMasterMealPlanRelation", fields: [propertyCode, mealPlan], references: [propertyCode, planCode], onDelete: Restrict)
+  propertyModule   PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_room_rate_master_property_module_fkey")
+
+  @@id([propertyCode, srNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_room_rate_master")
+}
+
+model FoRoomMaster {
+  propertyCode                                String                      @map("property_code") @db.VarChar(30)
+  moduleKey                                   ModuleKey                   @default(fo) @map("module_key")
+  rowIndex                                    Int                         @map("row_index")
+  roomNo                                      String                      @map("room_no") @db.VarChar(6)
+  roomType                                    String                      @map("room_type") @db.VarChar(3)
+  block                                       String?                     @map("block") @db.VarChar(3)
+  floor                                       String                      @map("floor") @db.VarChar(30)
+  maxPax                                      Int                         @map("max_pax")
+  roomTypeRelation                            FoRoomTypes                 @relation("FoRoomMasterRoomTypeRelation", fields: [propertyCode, roomType], references: [propertyCode, roomTypeCode], onDelete: Restrict)
+  foConnectingOppositeRoomsByFromRoomRelation FoConnectingOppositeRooms[] @relation("FoConnectingOppositeRoomsFromRoomRelation")
+  foConnectingOppositeRoomsByToRoomRelation   FoConnectingOppositeRooms[] @relation("FoConnectingOppositeRoomsToRoomRelation")
+  foRoomWiseFeaturesByRoomNoRelation          FoRoomWiseFeatures?         @relation("FoRoomWiseFeaturesRoomNoRelation")
+  propertyModule                              PropertyModule              @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_room_master_property_module_fkey")
+
+  @@id([propertyCode, roomNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_room_master")
+}
+
+model FoConnectingOppositeRooms {
+  propertyCode     String         @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey      @default(fo) @map("module_key")
+  rowIndex         Int            @map("row_index")
+  relationshipType String         @map("relationship_type") @db.VarChar(30)
+  fromRoom         String         @map("from_room") @db.VarChar(6)
+  toRoom           String         @map("to_room") @db.VarChar(6)
+  srNo             Int            @map("sr_no")
+  fromRoomRelation FoRoomMaster   @relation("FoConnectingOppositeRoomsFromRoomRelation", fields: [propertyCode, fromRoom], references: [propertyCode, roomNo], onDelete: Restrict)
+  toRoomRelation   FoRoomMaster   @relation("FoConnectingOppositeRoomsToRoomRelation", fields: [propertyCode, toRoom], references: [propertyCode, roomNo], onDelete: Restrict)
+  propertyModule   PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_connecting_opposite_rooms_property_module_fkey")
+
+  @@id([propertyCode, srNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_connecting_opposite_rooms")
+}
+
+model FoRoomFeatures {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  description    String         @map("description") @db.VarChar(30)
+  code           String         @map("code") @db.VarChar(3)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_room_features_property_module_fkey")
+
+  @@id([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_room_features")
+}
+
+model FoRoomWiseFeatures {
+  propertyCode            String                   @map("property_code") @db.VarChar(30)
+  moduleKey               ModuleKey                @default(fo) @map("module_key")
+  rowIndex                Int                      @map("row_index")
+  roomNo                  String                   @map("room_no") @db.VarChar(6)
+  feature01               Boolean?                 @map("feature01") 
+  feature02               Boolean?                 @map("feature02") 
+  feature03               Boolean?                 @map("feature03") 
+  feature04               Boolean?                 @map("feature04") 
+  feature05               Boolean?                 @map("feature05") 
+  feature06               Boolean?                 @map("feature06") 
+  feature07               Boolean?                 @map("feature07") 
+  feature08               Boolean?                 @map("feature08") 
+  feature09               Boolean?                 @map("feature09") 
+  feature10               Boolean?                 @map("feature10") 
+  roomNoRelation          FoRoomMaster             @relation("FoRoomWiseFeaturesRoomNoRelation", fields: [propertyCode, roomNo], references: [propertyCode, roomNo], onDelete: Restrict)
+  foRoomWiseFeatureValues FoRoomWiseFeatureValue[]
+  propertyModule          PropertyModule           @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_room_wise_features_property_module_fkey")
+
+  @@id([propertyCode, roomNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_room_wise_features")
+}
+
+model FoCompanyTypes {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @map("code") @db.VarChar(3)
+  description    String         @map("description") @db.VarChar(30)
+  type           String         @map("type") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_company_types_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_company_types")
+}
+
+model FoBusinessSources {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(fo) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  code           String            @map("code") @db.VarChar(3)
+  name           String            @map("name") @db.VarChar(30)
+  shortName      String            @map("short_name") @db.VarChar(10)
+  reservations   FoReservations2[] @relation("FoReservations2BusinessSourceRelation")
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_business_sources_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@unique([propertyCode, name], map: "fo_business_src_prop_name_key")
+  @@index([propertyCode, moduleKey])
+  @@map("fo_business_sources")
+}
+
+model FoMarketSegments {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(fo) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  code           String            @map("code") @db.VarChar(3)
+  name           String            @map("name") @db.VarChar(30)
+  shortName      String            @map("short_name") @db.VarChar(10)
+  reservations   FoReservations2[] @relation("FoReservations2MarketSegmentRelation")
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_market_segments_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@unique([propertyCode, name], map: "fo_market_segment_prop_name_key")
+  @@index([propertyCode, moduleKey])
+  @@map("fo_market_segments")
+}
+
+model FoGuestStatus {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @map("code") @db.VarChar(3)
+  description    String         @map("description") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_guest_status_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_guest_status")
+}
+
+model FoReservationMode {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(fo) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  modeCode       String            @map("mode_code") @db.VarChar(3)
+  name           String            @map("name") @db.VarChar(30)
+  shortName      String            @map("short_name") @db.VarChar(10)
+  module         String            @map("module") @db.VarChar(30)
+  reservations   FoReservations2[] @relation("FoReservations2ReservationModeRelation")
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_reservation_mode_property_module_fkey")
+
+  @@id([propertyCode, modeCode])
+  @@unique([propertyCode, rowIndex])
+  @@unique([propertyCode, name], map: "fo_reservation_mode_prop_name_key")
+  @@index([propertyCode, moduleKey])
+  @@map("fo_reservation_mode")
+}
+
+model FoFlightMaster {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  flightNumber   String         @map("flight_number") @db.VarChar(20)
+  status         String         @map("status") @db.VarChar(30)
+  time           String         @map("time") @db.VarChar(8)
+  routeFromTo    String         @map("route_from_to") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_flight_master_property_module_fkey")
+
+  @@id([propertyCode, flightNumber, status])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_flight_master")
+}
+
+model FoRevenueCodes {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @map("code") @db.VarChar(3)
+  description    String         @map("description") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  taxDetails     String         @map("tax_details") @db.VarChar(30)
+  sacNumber      Int            @map("sac_number")
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_revenue_codes_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_revenue_codes")
+}
+
+model FoBillingInstructions {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(fo) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  code           Int               @map("code")
+  description    String            @map("description") @db.VarChar(60)
+  reservations   FoReservations2[] @relation("FoReservations2BillingInstructionsRelation")
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_billing_instructions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@unique([propertyCode, description], map: "fo_billing_instructions_prop_desc_key")
+  @@index([propertyCode, moduleKey])
+  @@map("fo_billing_instructions")
+}
+
+model FoOutletSettlements {
+  propertyCode    String         @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey      @default(fo) @map("module_key")
+  rowIndex        Int            @map("row_index")
+  moduleOutlet    String         @map("module_outlet") @db.VarChar(30)
+  cash            String         @map("cash") @db.VarChar(30)
+  uPI             String         @map("upi") @db.VarChar(30)
+  creditCard      String         @map("credit_card") @db.VarChar(30)
+  company         String         @map("company") @db.VarChar(30)
+  staff           String         @map("staff") @db.VarChar(30)
+  roomGuest       String         @map("room_guest") @db.VarChar(30)
+  foreignExchange String         @map("foreign_exchange") @db.VarChar(30)
+  cheque          String         @map("cheque") @db.VarChar(30)
+  billOnHold      String         @map("bill_on_hold") @db.VarChar(30)
+  void            String         @map("void") @db.VarChar(30)
+  coupons         String         @map("coupons") @db.VarChar(30)
+  complimentary   String         @map("complimentary") @db.VarChar(30)
+  srNo            Int            @map("sr_no")
+  propertyModule  PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_outlet_settlements_property_module_fkey")
+
+  @@id([propertyCode, srNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_outlet_settlements")
+}
+
+model FoPayModes {
+  propertyCode                     String            @map("property_code") @db.VarChar(30)
+  moduleKey                        ModuleKey         @default(fo) @map("module_key")
+  rowIndex                         Int               @map("row_index")
+  code                             String            @map("code") @db.VarChar(3)
+  description                      String            @map("description") @db.VarChar(30)
+  foReservations2ByPayModeRelation FoReservations2[] @relation("FoReservations2PayModeRelation")
+  propertyModule                   PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_pay_modes_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_pay_modes")
+}
+
+model FoPaidOutReasons {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @map("code") @db.VarChar(3)
+  description    String         @map("description") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_paid_out_reasons_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_paid_out_reasons")
+}
+
+model FoBlockReasons {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int            @map("code")
+  description    String         @map("description") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_block_reasons_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_block_reasons")
+}
+
+model FoVehicleDefinition {
+  propertyCode      String         @map("property_code") @db.VarChar(30)
+  moduleKey         ModuleKey      @default(fo) @map("module_key")
+  rowIndex          Int            @map("row_index")
+  slNo              Int            @map("sl_no")
+  makeOfTheVehicle  String         @map("make_of_the_vehicle") @db.VarChar(20)
+  modelOfTheVehicle String         @map("model_of_the_vehicle") @db.VarChar(20)
+  propertyModule    PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_vehicle_definition_property_module_fkey")
+
+  @@id([propertyCode, slNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_vehicle_definition")
+}
+
+model FoGuestTrace {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int            @map("code")
+  traceName      String         @map("trace_name") @db.VarChar(50)
+  departmentName String         @map("department_name") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_guest_trace_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_guest_trace")
+}
+
+model FoGuestPreferences {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fo) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  preference     String         @map("preference") @db.VarChar(30)
+  slNo           Int            @map("sl_no")
+  description    String         @map("description") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_guest_preferences_property_module_fkey")
+
+  @@id([propertyCode, preference, slNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_guest_preferences")
+}
+
+model FoCompanyProfile {
+  propertyCode       String         @map("property_code") @db.VarChar(30)
+  moduleKey          ModuleKey      @default(fo) @map("module_key")
+  rowIndex           Int            @map("row_index")
+  title              String?        @map("title") @db.VarChar(10)
+  name               String         @map("name") @db.VarChar(60)
+  companyType        String         @map("company_type") @db.VarChar(30)
+  gstNumber          String?        @map("gst_number") @db.VarChar(30)
+  address            String?        @map("address") @db.VarChar(200)
+  city               String?        @map("city") @db.VarChar(50)
+  state              String?        @map("state") @db.VarChar(50)
+  country            String?        @map("country") @db.VarChar(50)
+  zip                String?        @map("zip") @db.VarChar(30)
+  phoneNo            String?        @map("phone_no") @db.VarChar(30)
+  mobileNo           String?        @map("mobile_no") @db.VarChar(30)
+  faxNo              String?        @map("fax_no") @db.VarChar(30)
+  email              String?        @map("email") @db.VarChar(200)
+  web                String?        @map("web") @db.VarChar(30)
+  contactTitle       String?        @map("contact_title") @db.VarChar(10)
+  contactName        String?        @map("contact_name") @db.VarChar(30)
+  contactDesignation String?        @map("contact_designation") @db.VarChar(30)
+  contactEmailID     String?        @map("contact_email_id") @db.VarChar(200)
+  contactMobileNo    String?        @map("contact_mobile_no") @db.VarChar(30)
+  creditAllowed      String         @map("credit_allowed") @db.VarChar(30)
+  creditDays         Int?           @map("credit_days")
+  creditLimit        Decimal?       @map("credit_limit") @db.Decimal(18, 2)
+  currency           String?        @map("currency") @db.VarChar(60)
+  propertyModule     PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_company_profile_property_module_fkey")
+
+  @@id([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_company_profile")
+}
+
+model FoReservations1 {
+  propertyCode                               String           @map("property_code") @db.VarChar(30)
+  moduleKey                                  ModuleKey        @default(fo) @map("module_key")
+  rowIndex                                   Int              @map("row_index")
+  reservationNumber                          Int              @map("reservation_number")
+  referenceNo                                String?          @map("reference_no") @db.VarChar(30)
+  roomType                                   String           @map("room_type") @db.VarChar(3)
+  reservationDate                            DateTime?        @map("reservation_date") @db.Date
+  arrivalDate                                DateTime         @map("arrival_date") @db.Date
+  arrivalTime                                String?          @map("arrival_time") @db.VarChar(8)
+  departureDate                              DateTime         @map("departure_date") @db.Date
+  departureTime                              String?          @map("departure_time") @db.VarChar(8)
+  reservationStatus                          String           @map("reservation_status") @db.VarChar(30)
+  singleRoomsBooked                          Int?             @map("single_rooms_booked")
+  doubleRoomsBooked                          Int?             @map("double_rooms_booked")
+  tripleRoomsBooked                          Int?             @map("triple_rooms_booked")
+  quadrupleRoomsBooked                       Int?             @map("quadruple_rooms_booked")
+  mainPax                                    Int              @map("main_pax")
+  extraPax                                   Int?             @map("extra_pax")
+  contactName                                String?          @map("contact_name") @db.VarChar(40)
+  contactNo                                  String?          @map("contact_no") @db.VarChar(30)
+  contactEmailID                             String?          @map("contact_email_id") @db.VarChar(200)
+  taxInclusiveExclusive                      String           @map("tax_inclusive_exclusive") @db.VarChar(30)
+  rateType                                   String           @map("rate_type") @db.VarChar(30)
+  discountPct                                Decimal?         @map("discount_pct") @db.Decimal(18, 2)
+  currencyCode                               String           @map("currency_code") @db.VarChar(3)
+  roomRate                                   Decimal          @map("room_rate") @db.Decimal(18, 2)
+  planRate                                   Decimal?         @map("plan_rate") @db.Decimal(18, 2)
+  extraBedRate                               Decimal?         @map("extra_bed_rate") @db.Decimal(18, 2)
+  advanceAmount                              Decimal?         @map("advance_amount") @db.Decimal(18, 2)
+  roomTypeRelation                           FoRoomTypes      @relation("FoReservations1RoomTypeRelation", fields: [propertyCode, roomType], references: [propertyCode, roomTypeCode], onDelete: Restrict)
+  foReservations2ByReservationNumberRelation FoReservations2? @relation("FoReservations2ReservationNumberRelation")
+  propertyModule                             PropertyModule   @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_reservations1_property_module_fkey")
+
+  @@id([propertyCode, reservationNumber])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_reservations1")
+}
+
+model FoReservations2 {
+  propertyCode                String                @map("property_code") @db.VarChar(30)
+  moduleKey                   ModuleKey             @default(fo) @map("module_key")
+  rowIndex                    Int                   @map("row_index")
+  reservationNumber           Int                   @map("reservation_number")
+  guestTitle                  String?               @map("guest_title") @db.VarChar(10)
+  lastName                    String                @map("last_name") @db.VarChar(25)
+  middleName                  String?               @map("middle_name") @db.VarChar(25)
+  firstName                   String?               @map("first_name") @db.VarChar(25)
+  companyName                 String?               @map("company_name") @db.VarChar(60)
+  nationality                 String?               @map("nationality") @db.VarChar(30)
+  planCode                    String                @map("plan_code") @db.VarChar(3)
+  billingInstructions         String                @map("billing_instructions") @db.VarChar(60)
+  payMode                     String                @map("pay_mode") @db.VarChar(3)
+  marketSegmentName           String                @map("market_segment_name") @db.VarChar(30)
+  businessSourceName          String                @map("business_source_name") @db.VarChar(30)
+  reservationMode             String                @map("reservation_mode") @db.VarChar(30)
+  guestClassification         String                @map("guest_classification") @db.VarChar(30)
+  planCodeRelation            FoMealPlans           @relation("FoReservations2PlanCodeRelation", fields: [propertyCode, planCode], references: [propertyCode, planCode], onDelete: Restrict)
+  payModeRelation             FoPayModes            @relation("FoReservations2PayModeRelation", fields: [propertyCode, payMode], references: [propertyCode, code], onDelete: Restrict)
+  billingInstructionsRelation FoBillingInstructions @relation("FoReservations2BillingInstructionsRelation", fields: [propertyCode, billingInstructions], references: [propertyCode, description], onDelete: Restrict)
+  marketSegmentRelation       FoMarketSegments      @relation("FoReservations2MarketSegmentRelation", fields: [propertyCode, marketSegmentName], references: [propertyCode, name], onDelete: Restrict)
+  businessSourceRelation      FoBusinessSources     @relation("FoReservations2BusinessSourceRelation", fields: [propertyCode, businessSourceName], references: [propertyCode, name], onDelete: Restrict)
+  reservationModeRelation     FoReservationMode     @relation("FoReservations2ReservationModeRelation", fields: [propertyCode, reservationMode], references: [propertyCode, name], onDelete: Restrict)
+  reservationNumberRelation   FoReservations1       @relation("FoReservations2ReservationNumberRelation", fields: [propertyCode, reservationNumber], references: [propertyCode, reservationNumber], onDelete: Restrict)
+  propertyModule              PropertyModule        @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_reservations2_property_module_fkey")
+
+  @@id([propertyCode, reservationNumber])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_reservations2")
+}
+
+model FoGuestHistory1 {
+  propertyCode                  String            @map("property_code") @db.VarChar(30)
+  moduleKey                     ModuleKey         @default(fo) @map("module_key")
+  rowIndex                      Int               @map("row_index")
+  code                          Int               @map("code")
+  title                         String            @map("title") @db.VarChar(10)
+  lastName                      String            @map("last_name") @db.VarChar(25)
+  middleName                    String?           @map("middle_name") @db.VarChar(25)
+  firstName                     String            @map("first_name") @db.VarChar(25)
+  address                       String?           @map("address") @db.VarChar(200)
+  city                          String?           @map("city") @db.VarChar(30)
+  state                         String?           @map("state") @db.VarChar(30)
+  country                       String?           @map("country") @db.VarChar(30)
+  zipcode                       String?           @map("zipcode") @db.VarChar(30)
+  telephone                     String?           @map("telephone") @db.VarChar(30)
+  mobileNo                      String?           @map("mobile_no") @db.VarChar(30)
+  designation                   String?           @map("designation") @db.VarChar(30)
+  nationality                   String            @map("nationality") @db.VarChar(30)
+  guestClassification           String            @map("guest_classification") @db.VarChar(30)
+  gender                        String            @map("gender") @db.VarChar(30)
+  specialInstructions           String?           @map("special_instructions") @db.VarChar(200)
+  roomNights                    Decimal?          @map("room_nights") @db.Decimal(18, 2)
+  gstNumber                     String?           @map("gst_number") @db.VarChar(15)
+  companyCode                   String?           @map("company_code") @db.VarChar(7)
+  companyName                   String?           @map("company_name") @db.VarChar(45)
+  companyAddress                String?           @map("company_address") @db.VarChar(200)
+  companyCity                   String?           @map("company_city") @db.VarChar(30)
+  companyState                  String?           @map("company_state") @db.VarChar(30)
+  companyCountry                String?           @map("company_country") @db.VarChar(30)
+  companyZipcode                String?           @map("company_zipcode") @db.VarChar(30)
+  companyTelephone              String?           @map("company_telephone") @db.VarChar(30)
+  companyMobile                 String?           @map("company_mobile") @db.VarChar(30)
+  companyFax                    String?           @map("company_fax") @db.VarChar(30)
+  companyEmail                  String?           @map("company_email") @db.VarChar(200)
+  dateOfAnniversary             DateTime?         @map("date_of_anniversary") @db.Date
+  smoking                       String?           @map("smoking") @db.VarChar(30)
+  dateOfBirth                   DateTime?         @map("date_of_birth") @db.Date
+  guestOccupation               String?           @map("guest_occupation") @db.VarChar(30)
+  spouseName                    String?           @map("spouse_name") @db.VarChar(40)
+  spouseDOB                     DateTime?         @map("spouse_dob") @db.Date
+  spouseOccupation              String?           @map("spouse_occupation") @db.VarChar(30)
+  foGuestHistory2ByCodeRelation FoGuestHistory2[] @relation("FoGuestHistory2CodeRelation")
+  propertyModule                PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_guest_history1_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_guest_history1")
+}
+
+model FoGuestHistory2 {
+  propertyCode   String          @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey       @default(fo) @map("module_key")
+  rowIndex       Int             @map("row_index")
+  code           Int             @map("code")
+  arrivalDate    DateTime        @map("arrival_date") @db.Date
+  departureDate  DateTime        @map("departure_date") @db.Date
+  roomNo         String          @map("room_no") @db.VarChar(6)
+  netAmount      Decimal         @map("net_amount") @db.Decimal(18, 2)
+  lastRate       Decimal         @map("last_rate") @db.Decimal(18, 2)
+  srNo           Int             @map("sr_no")
+  codeRelation   FoGuestHistory1 @relation("FoGuestHistory2CodeRelation", fields: [propertyCode, code], references: [propertyCode, code], onDelete: Restrict)
+  propertyModule PropertyModule  @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_guest_history2_property_module_fkey")
+
+  @@id([propertyCode, code, srNo])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_guest_history2")
+}
+
+model FinMainHeads {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fin) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  mainHeadCode   Int            @map("main_head_code")
+  category       String         @map("category") @db.VarChar(30)
+  name           String         @map("name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fin_main_heads_property_module_fkey")
+
+  @@id([propertyCode, mainHeadCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fin_main_heads")
+}
+
+model FinSubHeads {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fin) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  subHeadCode    Int            @map("sub_head_code")
+  name           String         @map("name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(30)
+  mainHead       String         @map("main_head") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fin_sub_heads_property_module_fkey")
+
+  @@id([propertyCode, subHeadCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fin_sub_heads")
+}
+
+model FinChartOfAccounts {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fin) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  accountCode    String         @map("account_code") @db.VarChar(8)
+  subHeadName    String         @map("sub_head_name") @db.VarChar(30)
+  ledgerName     String         @map("ledger_name") @db.VarChar(60)
+  shortName      String         @map("short_name") @db.VarChar(20)
+  currency       String         @map("currency") @db.VarChar(3)
+  accountType    String         @map("account_type") @db.VarChar(30)
+  glType         String         @map("gl_type") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fin_chart_of_accounts_property_module_fkey")
+
+  @@id([propertyCode, accountCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fin_chart_of_accounts")
+}
+
+model FinSubLedger {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(fin) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  accountCode    String         @map("account_code") @db.VarChar(7)
+  subLedgerName  String         @map("sub_ledger_name") @db.VarChar(60)
+  shortName      String         @map("short_name") @db.VarChar(20)
+  mainLedgerName String         @map("main_ledger_name") @db.VarChar(60)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fin_sub_ledger_property_module_fkey")
+
+  @@id([propertyCode, accountCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fin_sub_ledger")
+}
+
+model FinTransactionTypes {
+  propertyCode            String         @map("property_code") @db.VarChar(30)
+  moduleKey               ModuleKey      @default(fin) @map("module_key")
+  rowIndex                Int            @map("row_index")
+  transactionCode         Int            @map("transaction_code")
+  name                    String         @map("name") @db.VarChar(30)
+  shortName               String         @map("short_name") @db.VarChar(10)
+  bookType                String         @map("book_type") @db.VarChar(30)
+  printVoucher            String         @map("print_voucher") @db.VarChar(30)
+  particularsForEachEntry String         @map("particulars_for_each_entry") @db.VarChar(30)
+  particularsMandatory    String         @map("particulars_mandatory") @db.VarChar(30)
+  propertyModule          PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fin_transaction_types_property_module_fkey")
+
+  @@id([propertyCode, transactionCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("fin_transaction_types")
+}
+
+model MntLocations {
+  propertyCode   String               @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey            @default(mnt) @map("module_key")
+  rowIndex       Int                  @map("row_index")
+  code           String               @db.VarChar(6)
+  longName       String               @map("long_name") @db.VarChar(30)
+  shortName      String               @map("short_name") @db.VarChar(10)
+  equipment      MntEquipmentMaster[]
+  propertyModule PropertyModule       @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_locations_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_locations")
+}
+
+model MntEquipmentCategories {
+  propertyCode   String               @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey            @default(mnt) @map("module_key")
+  rowIndex       Int                  @map("row_index")
+  code           String               @db.VarChar(3)
+  longName       String               @map("long_name") @db.VarChar(30)
+  shortName      String               @map("short_name") @db.VarChar(10)
+  equipment      MntEquipmentMaster[]
+  propertyModule PropertyModule       @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_equipment_categories_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_equipment_categories")
+}
+
+model MntCostCategories {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_cost_categories_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_cost_categories")
+}
+
+model MntShifts {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  startTime      String         @map("start_time") @db.VarChar(8)
+  endTime        String         @map("end_time") @db.VarChar(8)
+  orderNumber    Int            @map("order_number")
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_shifts_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_shifts")
+}
+
+model MntServiceTypes {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_service_types_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_service_types")
+}
+
+model MntServiceRhythms {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  days           Int
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_service_rhythms_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_service_rhythms")
+}
+
+model MntSkills {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  employees      MntEmployees[]
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_skills_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_skills")
+}
+
+model MntEmployees {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  employeeNumber Int            @map("employee_number")
+  employeeName   String         @map("employee_name") @db.VarChar(30)
+  designation    String         @db.VarChar(30)
+  skill          String         @db.VarChar(30)
+  skillRelation  MntSkills      @relation(fields: [propertyCode, skill], references: [propertyCode, longName], onDelete: Restrict)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_employees_property_module_fkey")
+
+  @@id([propertyCode, employeeNumber])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_employees")
+}
+
+model MntComplaintPriorities {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  priorityOrder  Int            @map("priority_order")
+  color          String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_complaint_priorities_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_complaint_priorities")
+}
+
+model MntComplaintTypes {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mnt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  slNo           String         @map("sl_no") @db.VarChar(3)
+  description    String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_complaint_types_property_module_fkey")
+
+  @@id([propertyCode, slNo])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_complaint_types")
+}
+
+model MntEquipmentMaster {
+  propertyCode     String                 @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey              @default(mnt) @map("module_key")
+  rowIndex         Int                    @map("row_index")
+  code             String                 @db.VarChar(8)
+  name             String                 @db.VarChar(30)
+  category         String                 @db.VarChar(30)
+  location         String                 @db.VarChar(30)
+  roomNo           String                 @map("room_no") @db.VarChar(6)
+  manufacturer     String                 @db.VarChar(30)
+  makeModelNo      String                 @map("make_model_no") @db.VarChar(30)
+  serialNo         String                 @map("serial_no") @db.VarChar(30)
+  instalaltionDate DateTime               @map("installation_date") @db.Date
+  vendorName       String                 @map("vendor_name") @db.VarChar(30)
+  address          String                 @db.VarChar(200)
+  city             String                 @db.VarChar(30)
+  country          String                 @db.VarChar(30)
+  currency         String                 @db.VarChar(3)
+  value            Decimal                @db.Decimal(18, 2)
+  remarks          String                 @db.VarChar(60)
+  categoryRelation MntEquipmentCategories @relation(fields: [propertyCode, category], references: [propertyCode, longName], onDelete: Restrict)
+  locationRelation MntLocations           @relation(fields: [propertyCode, location], references: [propertyCode, longName], onDelete: Restrict)
+  propertyModule   PropertyModule         @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mnt_equipment_master_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("mnt_equipment_master")
+}
+
+model HrBankDefinitions {
+  propertyCode   String                    @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey                 @default(hr) @map("module_key")
+  rowIndex       Int                       @map("row_index")
+  code           String                    @db.VarChar(3)
+  name           String                    @db.VarChar(30)
+  shortName      String                    @map("short_name") @db.VarChar(10)
+  address1       String                    @map("address_1") @db.VarChar(30)
+  address2       String?                   @map("address_2") @db.VarChar(30)
+  city           String                    @db.VarChar(30)
+  state          String                    @db.VarChar(30)
+  zipCode        String                    @map("zip_code") @db.VarChar(30)
+  country        String                    @db.VarChar(30)
+  telephone1     String                    @map("telephone_1") @db.VarChar(15)
+  telephone2     String?                   @map("telephone_2") @db.VarChar(15)
+  fax            String?                   @db.VarChar(30)
+  email          String?                   @db.VarChar(200)
+  branches       HrBranchCodeDefinitions[] @relation("HrBranchBankRelation")
+  payrollRows    HrEmployeeMaster2[]       @relation("HrEmployeeMaster2BankNameRelation")
+  propertyModule PropertyModule            @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_bank_definitions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_bank_definitions")
+}
+
+model HrBranchCodeDefinitions {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(hr) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  bankCode       String            @map("bank_code") @db.VarChar(3)
+  branchCode     String            @map("branch_code") @db.VarChar(3)
+  branchName     String            @map("branch_name") @db.VarChar(30)
+  shortName      String            @map("short_name") @db.VarChar(10)
+  address1       String            @map("address_1") @db.VarChar(30)
+  address2       String?           @map("address_2") @db.VarChar(30)
+  city           String            @db.VarChar(30)
+  state          String            @db.VarChar(30)
+  zipCode        String            @map("zip_code") @db.VarChar(30)
+  country        String            @db.VarChar(30)
+  telephone1     String            @map("telephone_1") @db.VarChar(15)
+  telephone2     String?           @map("telephone_2") @db.VarChar(15)
+  fax            String?           @db.VarChar(30)
+  email          String?           @db.VarChar(200)
+  bank           HrBankDefinitions @relation("HrBranchBankRelation", fields: [propertyCode, bankCode], references: [propertyCode, code], onDelete: Restrict)
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_branch_code_definitions_property_module_fkey")
+
+  @@id([propertyCode, bankCode, branchCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_branch_code_definitions")
+}
+
+model HrLanguageDefinitions {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(hr) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  description    String         @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_language_definitions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_language_definitions")
+}
+
+model HrGradeDefinitions {
+  propertyCode    String              @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey           @default(hr) @map("module_key")
+  rowIndex        Int                 @map("row_index")
+  code            String              @db.VarChar(3)
+  description     String              @db.VarChar(30)
+  shortName       String              @map("short_name") @db.VarChar(10)
+  employeeRecords HrEmployeeMaster3[] @relation("HrEmployeeMaster3GradeRelation")
+  propertyModule  PropertyModule      @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_grade_definitions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_grade_definitions")
+}
+
+model HrEdCodeDefinitions {
+  propertyCode    String              @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey           @default(hr) @map("module_key")
+  rowIndex        Int                 @map("row_index")
+  code            String              @db.VarChar(3)
+  name            String              @db.VarChar(30)
+  shortName       String              @map("short_name") @db.VarChar(10)
+  edType          String              @map("ed_type") @db.VarChar(30)
+  printSequence   Int                 @map("print_sequence")
+  employer        String?             @db.VarChar(20)
+  employeeAmounts HrEmployeeMaster4[] @relation("HrEmployeeMaster4EdCodeRelation")
+  propertyModule  PropertyModule      @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_ed_code_definitions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_ed_code_definitions")
+}
+
+model HrAttendanceCodeDefinitions {
+  propertyCode       String                            @map("property_code") @db.VarChar(30)
+  moduleKey          ModuleKey                         @default(hr) @map("module_key")
+  rowIndex           Int                               @map("row_index")
+  code               String                            @db.VarChar(3)
+  description        String                            @db.VarChar(30)
+  shortName          String                            @map("short_name") @db.VarChar(10)
+  propertyAttendance HrPropertyAttendanceDefinitions[] @relation("HrPropertyAttendanceCodeRelation")
+  propertyModule     PropertyModule                    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_attendance_code_definitions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_attendance_code_definitions")
+}
+
+model HrPropertyAttendanceDefinitions {
+  propertyCode     String                      @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey                   @default(hr) @map("module_key")
+  rowIndex         Int                         @map("row_index")
+  code             String                      @db.VarChar(3)
+  leaveCode        String                      @map("leave_code") @db.VarChar(30)
+  considerPaidDays String                      @map("consider_paid_days") @db.VarChar(30)
+  hourlyFlag       String                      @map("hourly_flag") @db.VarChar(30)
+  isItWorkday      String                      @map("is_it_workday") @db.VarChar(30)
+  attendance       HrAttendanceCodeDefinitions @relation("HrPropertyAttendanceCodeRelation", fields: [propertyCode, code], references: [propertyCode, code], onDelete: Restrict)
+  propertyModule   PropertyModule              @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_property_attendance_definitions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_property_attendance_definitions")
+}
+
+model HrCategoryCodeDefinitions {
+  propertyCode      String              @map("property_code") @db.VarChar(30)
+  moduleKey         ModuleKey           @default(hr) @map("module_key")
+  rowIndex          Int                 @map("row_index")
+  categoryCode      String              @map("category_code") @db.VarChar(10)
+  calculationMethod String              @map("calculation_method") @db.VarChar(30)
+  name              String              @db.VarChar(30)
+  shortName         String              @map("short_name") @db.VarChar(10)
+  takeHome          Decimal             @map("take_home") @db.Decimal(5, 2)
+  workHours         Decimal             @map("work_hours") @db.Decimal(5, 2)
+  roundOffType      String              @map("round_off_type") @db.VarChar(30)
+  roundOffAmount    Decimal             @map("round_off_amount") @db.Decimal(5, 2)
+  employeeRecords   HrEmployeeMaster3[] @relation("HrEmployeeMaster3CategoryRelation")
+  propertyModule    PropertyModule      @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_category_code_definitions_property_module_fkey")
+
+  @@id([propertyCode, categoryCode])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_category_code_definitions")
+}
+
+model HrEmployeeMaster1 {
+  propertyCode         String              @map("property_code") @db.VarChar(30)
+  moduleKey            ModuleKey           @default(hr) @map("module_key")
+  rowIndex             Int                 @map("row_index")
+  employeeId           Int                 @map("employee_id")
+  title                String              @db.VarChar(10)
+  lastName             String              @map("last_name") @db.VarChar(30)
+  middleName           String?             @map("middle_name") @db.VarChar(30)
+  firstName            String              @map("first_name") @db.VarChar(30)
+  dateOfBirth          DateTime            @map("date_of_birth") @db.Date
+  birthPlace           String?             @map("birth_place") @db.VarChar(30)
+  fatherName           String?             @map("father_name") @db.VarChar(40)
+  gender               String              @db.VarChar(30)
+  maritalStatus        String              @map("marital_status") @db.VarChar(30)
+  heightInCM           Int?                @map("height_in_cm")
+  weightInKG           Decimal?            @map("weight_in_kg") @db.Decimal(8, 2)
+  nationality          String              @db.VarChar(30)
+  religion             String?             @db.VarChar(30)
+  caste                String?             @db.VarChar(40)
+  subCaste             String?             @map("sub_caste") @db.VarChar(30)
+  residentialAddress1  String              @map("residential_address_1") @db.VarChar(30)
+  residentialAddress2  String?             @map("residential_address_2") @db.VarChar(30)
+  residentialCity      String              @map("residential_city") @db.VarChar(30)
+  residentialState     String              @map("residential_state") @db.VarChar(30)
+  residentialCountry   String              @map("residential_country") @db.VarChar(30)
+  residentialPinCode   String              @map("residential_pin_code") @db.VarChar(15)
+  residentialTelephone String?             @map("residential_telephone") @db.VarChar(15)
+  residentialEmailID   String?             @map("residential_email_id") @db.VarChar(100)
+  residentialMobile    String              @map("residential_mobile") @db.VarChar(30)
+  permanentAddress1    String?             @map("permanent_address_1") @db.VarChar(30)
+  permanentAddress2    String?             @map("permanent_address_2") @db.VarChar(30)
+  permanentCity        String?             @map("permanent_city") @db.VarChar(30)
+  permanentState       String?             @map("permanent_state") @db.VarChar(30)
+  permanentCountry     String?             @map("permanent_country") @db.VarChar(30)
+  permanentPinCode     String?             @map("permanent_pin_code") @db.VarChar(15)
+  permanentTelephone   String?             @map("permanent_telephone") @db.VarChar(15)
+  permanentEmailID     String?             @map("permanent_email_id") @db.VarChar(100)
+  additionalInfo       String?             @map("additional_info") @db.VarChar(100)
+  employmentDetails    HrEmployeeMaster2?  @relation("HrEmployeeMaster2EmployeeRelation")
+  jobDetails           HrEmployeeMaster3?  @relation("HrEmployeeMaster3EmployeeRelation")
+  fixedAmounts         HrEmployeeMaster4[] @relation("HrEmployeeMaster4EmployeeRelation")
+  propertyModule       PropertyModule      @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_employee_master1_property_module_fkey")
+
+  @@id([propertyCode, employeeId])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_employee_master1")
+}
+
+model HrEmployeeMaster2 {
+  propertyCode       String             @map("property_code") @db.VarChar(30)
+  moduleKey          ModuleKey          @default(hr) @map("module_key")
+  rowIndex           Int                @map("row_index")
+  employeeId         Int                @map("employee_id")
+  dateOfJoining      DateTime           @map("date_of_joining") @db.Date
+  onContract         String             @map("on_contract") @db.VarChar(30)
+  dateOfProbation    DateTime?          @map("date_of_probation") @db.Date
+  dateOfConfirmation DateTime?          @map("date_of_confirmation") @db.Date
+  payMode            String             @map("pay_mode") @db.VarChar(30)
+  bankName           String?            @map("bank_name") @db.VarChar(30)
+  branchName         String?            @map("branch_name") @db.VarChar(30)
+  account            String?            @db.VarChar(40)
+  bloodGroup         String?            @map("blood_group") @db.VarChar(30)
+  employee           HrEmployeeMaster1  @relation("HrEmployeeMaster2EmployeeRelation", fields: [propertyCode, employeeId], references: [propertyCode, employeeId], onDelete: Restrict)
+  bank               HrBankDefinitions? @relation("HrEmployeeMaster2BankNameRelation", fields: [propertyCode, bankName], references: [propertyCode, name], onDelete: Restrict)
+  propertyModule     PropertyModule     @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_employee_master2_property_module_fkey")
+
+  @@id([propertyCode, employeeId])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_employee_master2")
+}
+
+model HrEmployeeMaster3 {
+  propertyCode   String                    @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey                 @default(hr) @map("module_key")
+  rowIndex       Int                       @map("row_index")
+  employeeId     Int                       @map("employee_id")
+  designation    String                    @db.VarChar(30)
+  grade          String                    @db.VarChar(30)
+  department     String                    @db.VarChar(30)
+  costCenter     String                    @map("cost_center") @db.VarChar(30)
+  category       String                    @db.VarChar(30)
+  employee       HrEmployeeMaster1         @relation("HrEmployeeMaster3EmployeeRelation", fields: [propertyCode, employeeId], references: [propertyCode, employeeId], onDelete: Restrict)
+  gradeRecord    HrGradeDefinitions        @relation("HrEmployeeMaster3GradeRelation", fields: [propertyCode, grade], references: [propertyCode, description], onDelete: Restrict)
+  categoryRecord HrCategoryCodeDefinitions @relation("HrEmployeeMaster3CategoryRelation", fields: [propertyCode, category], references: [propertyCode, name], onDelete: Restrict)
+  propertyModule PropertyModule            @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_employee_master3_property_module_fkey")
+
+  @@id([propertyCode, employeeId])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_employee_master3")
+}
+
+model HrEmployeeMaster4 {
+  propertyCode   String              @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey           @default(hr) @map("module_key")
+  rowIndex       Int                 @map("row_index")
+  employeeCode   Int                 @map("employee_code")
+  edCode         String              @map("ed_code") @db.VarChar(3)
+  fixedAmount    Decimal             @map("fixed_amount") @db.Decimal(18, 2)
+  employee       HrEmployeeMaster1   @relation("HrEmployeeMaster4EmployeeRelation", fields: [propertyCode, employeeCode], references: [propertyCode, employeeId], onDelete: Restrict)
+  earningCode    HrEdCodeDefinitions @relation("HrEmployeeMaster4EdCodeRelation", fields: [propertyCode, edCode], references: [propertyCode, code], onDelete: Restrict)
+  propertyModule PropertyModule      @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hr_employee_master4_property_module_fkey")
+
+  @@id([propertyCode, employeeCode, edCode])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hr_employee_master4")
+}
+
+model FoRoomWiseFeatureValue {
+  propertyCode   String             @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey          @default(fo) @map("module_key")
+  roomNo         String             @map("room_no") @db.VarChar(6)
+  featureName    String             @map("feature_name") @db.VarChar(80)
+  value          String             @db.VarChar(2000)
+  roomFeature    FoRoomWiseFeatures @relation(fields: [propertyCode, roomNo], references: [propertyCode, roomNo], onDelete: Cascade)
+  propertyModule PropertyModule     @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "fo_room_wise_feature_values_property_module_fkey")
+
+  @@id([propertyCode, roomNo, featureName])
+  @@index([propertyCode, moduleKey])
+  @@map("fo_room_wise_feature_values")
+}
+
+model PosSetupOutlets {
+  propertyCode     String                    @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey                 @default(pos) @map("module_key")
+  rowIndex         Int                       @map("row_index")
+  outletCode       String                    @map("outlet_code") @db.VarChar(3)
+  name             String                    @db.VarChar(30)
+  shortName        String                    @map("short_name") @db.VarChar(10)
+  outletType       String                    @map("outlet_type") @db.VarChar(30)
+  linkToFO         String                    @map("link_to_fo") @db.VarChar(3)
+  linkToFinance    String                    @map("link_to_finance") @db.VarChar(3)
+  roundOffType     String                    @map("round_off_type") @db.VarChar(30)
+  roundOffAmount   Int                       @map("round_off_amount")
+  department       String                    @db.VarChar(100)
+  costCenter       String                    @map("cost_center") @db.VarChar(100)
+  taxInclusive     String                    @map("tax_inclusive") @db.VarChar(3)
+  multiCurrency    String                    @map("multi_currency") @db.VarChar(3)
+  fbOutlet         String                    @map("fb_outlet") @db.VarChar(3)
+  linkedSessions   PosLinkOutletSessions[]   @relation("PosLinkOutletSessionsOutletRelation")
+  linkedOrderTypes PosLinkOutletOrderTypes[] @relation("PosLinkOutletOrderTypesOutletRelation")
+  tables           PosTableMaster[]          @relation("PosTableMasterOutletRelation")
+  menuItems        PosMenuMaster[]           @relation("PosMenuMasterOutletRelation")
+  itemGroups       PosLinkItemsGroups[]      @relation("PosLinkItemsGroupsOutletRelation")
+  propertyModule   PropertyModule            @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_setup_outlets_property_module_fkey")
+
+  @@id([propertyCode, outletCode])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_setup_outlets")
+}
+
+model PosOutletSessions {
+  propertyCode   String                  @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey               @default(pos) @map("module_key")
+  rowIndex       Int                     @map("row_index")
+  code           String                  @db.VarChar(2)
+  description    String                  @db.VarChar(30)
+  shortName      String                  @map("short_name") @db.VarChar(10)
+  outletLinks    PosLinkOutletSessions[] @relation("PosLinkOutletSessionsSessionRelation")
+  propertyModule PropertyModule          @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_outlet_sessions_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_outlet_sessions")
+}
+
+model PosOutletOrderTypes {
+  propertyCode   String                    @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey                 @default(pos) @map("module_key")
+  rowIndex       Int                       @map("row_index")
+  code           Int
+  description    String                    @db.VarChar(30)
+  shortName      String                    @map("short_name") @db.VarChar(10)
+  outletLinks    PosLinkOutletOrderTypes[] @relation("PosLinkOutletOrderTypesTypeRelation")
+  propertyModule PropertyModule            @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_outlet_order_types_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_outlet_order_types")
+}
+
+model PosLinkOutletSessions {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(pos) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  outlet         String            @db.VarChar(3)
+  session        String            @db.VarChar(2)
+  order          Int
+  startingTime   String            @map("starting_time") @db.VarChar(8)
+  endingTime     String            @map("ending_time") @db.VarChar(8)
+  outletRecord   PosSetupOutlets   @relation("PosLinkOutletSessionsOutletRelation", fields: [propertyCode, outlet], references: [propertyCode, outletCode], onDelete: Restrict)
+  sessionRecord  PosOutletSessions @relation("PosLinkOutletSessionsSessionRelation", fields: [propertyCode, session], references: [propertyCode, code], onDelete: Restrict)
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_link_outlet_sessions_property_module_fkey")
+
+  @@id([propertyCode, outlet, session])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_link_outlet_sessions")
+}
+
+model PosLinkOutletOrderTypes {
+  propertyCode   String              @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey           @default(pos) @map("module_key")
+  rowIndex       Int                 @map("row_index")
+  outletCode     String              @map("outlet_code") @db.VarChar(3)
+  kotType        Int                 @map("kot_type")
+  kotTypeMode    String              @map("kot_type_mode") @db.VarChar(30)
+  outletRecord   PosSetupOutlets     @relation("PosLinkOutletOrderTypesOutletRelation", fields: [propertyCode, outletCode], references: [propertyCode, outletCode], onDelete: Restrict)
+  orderType      PosOutletOrderTypes @relation("PosLinkOutletOrderTypesTypeRelation", fields: [propertyCode, kotType], references: [propertyCode, code], onDelete: Restrict)
+  propertyModule PropertyModule      @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_link_outlet_order_types_property_module_fkey")
+
+  @@id([propertyCode, outletCode, kotType])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_link_outlet_order_types")
+}
+
+model PosNCDepartments {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(pos) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  description    String         @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_nc_departments_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_nc_departments")
+}
+
+model PosMenuGroups {
+  propertyCode   String          @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey       @default(pos) @map("module_key")
+  rowIndex       Int             @map("row_index")
+  code           Int
+  description    String          @db.VarChar(30)
+  shortName      String          @map("short_name") @db.VarChar(10)
+  menuItems      PosMenuMaster[] @relation("PosMenuMasterMenuGroupRelation")
+  propertyModule PropertyModule  @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_menu_groups_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_menu_groups")
+}
+
+model PosServers {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(pos) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  description    String         @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_servers_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_servers")
+}
+
+model PosTouchScreenGroups {
+  propertyCode   String          @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey       @default(pos) @map("module_key")
+  rowIndex       Int             @map("row_index")
+  code           Int
+  description    String          @db.VarChar(30)
+  shortName      String          @map("short_name") @db.VarChar(10)
+  menuItems      PosMenuMaster[] @relation("PosMenuMasterTouchGroupRelation")
+  propertyModule PropertyModule  @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_touch_screen_groups_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_touch_screen_groups")
+}
+
+model PosTableMaster {
+  propertyCode   String          @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey       @default(pos) @map("module_key")
+  rowIndex       Int             @map("row_index")
+  outlet         String          @db.VarChar(3)
+  table          String          @db.VarChar(5)
+  maximumCovers  Int             @map("maximum_covers")
+  locationView   String          @map("location_view") @db.VarChar(30)
+  outletRecord   PosSetupOutlets @relation("PosTableMasterOutletRelation", fields: [propertyCode, outlet], references: [propertyCode, outletCode], onDelete: Restrict)
+  propertyModule PropertyModule  @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_table_master_property_module_fkey")
+
+  @@id([propertyCode, outlet, table])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_table_master")
+}
+
+model PosKitchens {
+  propertyCode   String          @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey       @default(pos) @map("module_key")
+  rowIndex       Int             @map("row_index")
+  code           String          @db.VarChar(3)
+  description    String          @db.VarChar(30)
+  shortName      String          @map("short_name") @db.VarChar(10)
+  menuItems      PosMenuMaster[] @relation("PosMenuMasterKitchenRelation")
+  propertyModule PropertyModule  @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_kitchens_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_kitchens")
+}
+
+model PosOpenItemDefinitions {
+  propertyCode    String         @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey      @default(pos) @map("module_key")
+  rowIndex        Int            @map("row_index")
+  menuType        String         @map("menu_type") @db.VarChar(30)
+  ncCost          Decimal        @map("nc_cost") @db.Decimal(5, 2)
+  discountAllowed String         @map("discount_allowed") @db.VarChar(3)
+  defaultBill     Int            @map("default_bill")
+  propertyModule  PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_open_item_definitions_property_module_fkey")
+
+  @@id([propertyCode, menuType])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_open_item_definitions")
+}
+
+model PosMenuMaster {
+  propertyCode     String               @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey            @default(pos) @map("module_key")
+  rowIndex         Int                  @map("row_index")
+  outletCode       String               @map("outlet_code") @db.VarChar(3)
+  itemCode         Int                  @map("item_code")
+  name             String               @db.VarChar(30)
+  shortName        String               @map("short_name") @db.VarChar(10)
+  menuGroup        String               @map("menu_group") @db.VarChar(30)
+  kitchenCode      String               @map("kitchen_code") @db.VarChar(3)
+  touchScreenGroup String               @map("touch_screen_group") @db.VarChar(30)
+  cost             Decimal              @db.Decimal(5, 2)
+  menuType         String               @map("menu_type") @db.VarChar(30)
+  defaultBill      Int                  @map("default_bill")
+  printOrder       Int                  @map("print_order")
+  discountFlag     String               @map("discount_flag") @db.VarChar(3)
+  ncFlag           String               @map("nc_flag") @db.VarChar(3)
+  description      String?              @db.VarChar(10)
+  uom              String               @db.VarChar(30)
+  currency         String               @db.VarChar(3)
+  rate             Decimal              @db.Decimal(18, 2)
+  outletRecord     PosSetupOutlets      @relation("PosMenuMasterOutletRelation", fields: [propertyCode, outletCode], references: [propertyCode, outletCode], onDelete: Restrict)
+  menuGroupRecord  PosMenuGroups        @relation("PosMenuMasterMenuGroupRelation", fields: [propertyCode, menuGroup], references: [propertyCode, description], onDelete: Restrict)
+  kitchenRecord    PosKitchens          @relation("PosMenuMasterKitchenRelation", fields: [propertyCode, kitchenCode], references: [propertyCode, code], onDelete: Restrict)
+  touchGroupRecord PosTouchScreenGroups @relation("PosMenuMasterTouchGroupRelation", fields: [propertyCode, touchScreenGroup], references: [propertyCode, description], onDelete: Restrict)
+  propertyModule   PropertyModule       @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_menu_master_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@index([propertyCode, outletCode, itemCode, description])
+  @@map("pos_menu_master")
+}
+
+model PosGroupModifiers {
+  propertyCode   String               @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey            @default(pos) @map("module_key")
+  rowIndex       Int                  @map("row_index")
+  code           Int
+  description    String               @db.VarChar(30)
+  modifiers      PosModifierMaster[]  @relation("PosModifierMasterGroupRelation")
+  itemGroups     PosLinkItemsGroups[] @relation("PosLinkItemsGroupsGroupRelation")
+  propertyModule PropertyModule       @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_group_modifiers_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_group_modifiers")
+}
+
+model PosModifierMaster {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(pos) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  modifierCode   Int               @map("modifier_code")
+  modifierName   String            @map("modifier_name") @db.VarChar(20)
+  charge         Decimal           @db.Decimal(18, 2)
+  group          String            @db.VarChar(30)
+  groupRecord    PosGroupModifiers @relation("PosModifierMasterGroupRelation", fields: [propertyCode, group], references: [propertyCode, description], onDelete: Restrict)
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_modifier_master_property_module_fkey")
+
+  @@id([propertyCode, modifierCode])
+  @@unique([propertyCode, modifierName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_modifier_master")
+}
+
+model PosLinkItemsGroups {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(pos) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  outletCode     String            @map("outlet_code") @db.VarChar(3)
+  itemCode       Int               @map("item_code")
+  group          String            @db.VarChar(30)
+  outletRecord   PosSetupOutlets   @relation("PosLinkItemsGroupsOutletRelation", fields: [propertyCode, outletCode], references: [propertyCode, outletCode], onDelete: Restrict)
+  groupRecord    PosGroupModifiers @relation("PosLinkItemsGroupsGroupRelation", fields: [propertyCode, group], references: [propertyCode, description], onDelete: Restrict)
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "pos_link_items_groups_property_module_fkey")
+
+  @@id([propertyCode, outletCode, itemCode, group])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("pos_link_items_groups")
+}
+
+model AcrCompanyTypes {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(acr) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  description    String         @db.VarChar(30)
+  type           String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "acr_company_types_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("acr_company_types")
+}
+
+model AcrAgingDetails {
+  propertyCode     String         @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey      @default(acr) @map("module_key")
+  rowIndex         Int            @map("row_index")
+  fromDays         Int            @map("from_days")
+  toDays           Int            @map("to_days")
+  agingDescription String         @map("aging_description") @db.VarChar(15)
+  propertyModule   PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "acr_aging_details_property_module_fkey")
+
+  @@id([propertyCode, fromDays])
+  @@unique([propertyCode, toDays])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("acr_aging_details")
+}
+
+model AcrCollectionExecutives {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(acr) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  executiveName  String         @map("executive_name") @db.VarChar(30)
+  code           String         @db.VarChar(3)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "acr_collection_executives_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, executiveName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("acr_collection_executives")
+}
+
+model AcrCompanyProfiles {
+  propertyCode       String         @map("property_code") @db.VarChar(30)
+  moduleKey          ModuleKey      @default(acr) @map("module_key")
+  rowIndex           Int            @map("row_index")
+  title              String?        @db.VarChar(10)
+  name               String         @db.VarChar(60)
+  classification     String         @db.VarChar(30)
+  gstNumber          String?        @map("gst_number") @db.VarChar(30)
+  address            String         @db.VarChar(200)
+  city               String         @db.VarChar(50)
+  state              String         @db.VarChar(50)
+  country            String         @db.VarChar(50)
+  zip                String?        @db.VarChar(30)
+  phone              String?        @db.VarChar(30)
+  mobile             String?        @db.VarChar(30)
+  fax                String?        @db.VarChar(30)
+  email              String?        @db.VarChar(200)
+  web                String?        @db.VarChar(30)
+  contactTitle       String?        @map("contact_title") @db.VarChar(10)
+  contactName        String?        @map("contact_name") @db.VarChar(30)
+  contactDesignation String?        @map("contact_designation") @db.VarChar(30)
+  contactEmailId     String?        @map("contact_email_id") @db.VarChar(200)
+  contactMobile      String?        @map("contact_mobile") @db.VarChar(30)
+  creditAllowed      String         @map("credit_allowed") @db.VarChar(3)
+  creditDays         Int?           @map("credit_days")
+  currency           String         @db.VarChar(3)
+  creditLimit        Decimal        @map("credit_limit") @db.Decimal(18, 2)
+  propertyModule     PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "acr_company_profiles_property_module_fkey")
+
+  @@id([propertyCode, name, address])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("acr_company_profiles")
+}
+
+model AcrOpeningBalances {
+  propertyCode      String         @map("property_code") @db.VarChar(30)
+  moduleKey         ModuleKey      @default(acr) @map("module_key")
+  rowIndex          Int            @map("row_index")
+  type              String         @db.VarChar(30)
+  companyCode       String         @map("company_code") @db.VarChar(7)
+  outlet            String?        @db.VarChar(30)
+  billReceiptNumber Int?           @map("bill_receipt_number")
+  billReceiptDate   DateTime?      @map("bill_receipt_date") @db.Date
+  description       String         @db.VarChar(50)
+  currency          String         @db.VarChar(3)
+  transactionAmount Decimal        @map("transaction_amount") @db.Decimal(15, 3)
+  propertyModule    PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "acr_opening_balances_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("acr_opening_balances")
+}
+
+model HkHouseKeepingStaff {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(hk) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  name           String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hk_house_keeping_staff_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hk_house_keeping_staff")
+}
+
+model HkLaundryServiceTypes {
+  propertyCode   String                @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey             @default(hk) @map("module_key")
+  rowIndex       Int                   @map("row_index")
+  code           Int
+  name           String                @db.VarChar(15)
+  rates          HkLaundryRateMaster[] @relation("HkLaundryRateService")
+  propertyModule PropertyModule        @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hk_laundry_service_types_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hk_laundry_service_types")
+}
+
+model HkLaundryRateTypes {
+  propertyCode    String                @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey             @default(hk) @map("module_key")
+  rowIndex        Int                   @map("row_index")
+  code            Int
+  name            String                @db.VarChar(15)
+  serviceDuration String                @map("service_duration") @db.VarChar(2000)
+  rates           HkLaundryRateMaster[] @relation("HkLaundryRateType")
+  propertyModule  PropertyModule        @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hk_laundry_rate_types_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hk_laundry_rate_types")
+}
+
+model HkLaundryItemMaster {
+  propertyCode   String                @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey             @default(hk) @map("module_key")
+  rowIndex       Int                   @map("row_index")
+  code           Int
+  name           String                @db.VarChar(40)
+  shortName      String                @map("short_name") @db.VarChar(10)
+  rates          HkLaundryRateMaster[] @relation("HkLaundryRateItem")
+  propertyModule PropertyModule        @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hk_laundry_item_master_property_module_fkey")
+
+  @@id([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, shortName])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hk_laundry_item_master")
+}
+
+model HkLaundryRateMaster {
+  propertyCode   String                @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey             @default(hk) @map("module_key")
+  rowIndex       Int                   @map("row_index")
+  code           Int
+  serviceType    Int                   @map("service_type")
+  category       String                @db.VarChar(30)
+  rateType       String                @map("rate_type") @db.VarChar(15)
+  currency       String                @db.VarChar(3)
+  rate           Decimal               @db.Decimal(18, 6)
+  taxApplicable  String                @map("tax_applicable") @db.VarChar(3)
+  item           HkLaundryItemMaster   @relation("HkLaundryRateItem", fields: [propertyCode, code], references: [propertyCode, code], onDelete: Restrict)
+  service        HkLaundryServiceTypes @relation("HkLaundryRateService", fields: [propertyCode, serviceType], references: [propertyCode, code], onDelete: Restrict)
+  rateTypeInfo   HkLaundryRateTypes    @relation("HkLaundryRateType", fields: [propertyCode, rateType], references: [propertyCode, name], onDelete: Restrict)
+  propertyModule PropertyModule        @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "hk_laundry_rate_master_property_module_fkey")
+
+  @@id([propertyCode, code, serviceType, category, rateType])
+  @@unique([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("hk_laundry_rate_master")
+}
+
+model BqtBanquetBlockReasons {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  description    String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_banquet_block_reasons_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_banquet_block_reasons")
+}
+
+model BqtFloor {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(15)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_floor_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_floor")
+}
+
+model BqtItemType {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  description    String         @db.VarChar(25)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_item_type_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_item_type")
+}
+
+model BqtPosMenuGroups {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  description    String         @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_pos_menu_groups_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_pos_menu_groups")
+}
+
+model BqtReservationStatus {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  longName       String         @map("long_name") @db.VarChar(30)
+  type           String         @db.VarChar(11)
+  colour         String?        @db.VarChar(7)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_reservation_status_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_reservation_status")
+}
+
+model BqtBanquetMenuGroups {
+  propertyCode    String         @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey      @default(bqt) @map("module_key")
+  rowIndex        Int            @map("row_index")
+  code            Int
+  longName        String         @map("long_name") @db.VarChar(30)
+  shortName       String         @map("short_name") @db.VarChar(25)
+  displaySequence Int            @map("display_sequence")
+  propertyModule  PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_banquet_menu_groups_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_banquet_menu_groups")
+}
+
+model BqtCategory {
+  propertyCode   String           @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey        @default(bqt) @map("module_key")
+  rowIndex       Int              @map("row_index")
+  code           Int
+  categoryName   String           @map("category_name") @db.VarChar(30)
+  subCategories  BqtSubCategory[] @relation("BqtSubCategoryCategoryRelation")
+  propertyModule PropertyModule   @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_category_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, categoryName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_category")
+}
+
+model BqtSubCategory {
+  propertyCode     String               @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey            @default(bqt) @map("module_key")
+  rowIndex         Int                  @map("row_index")
+  code             Int
+  category         String               @db.VarChar(30)
+  subCategoryName  String               @map("sub_category_name") @db.VarChar(30)
+  categoryRelation BqtCategory          @relation("BqtSubCategoryCategoryRelation", fields: [propertyCode, category], references: [propertyCode, categoryName], onDelete: Restrict)
+  equipment        BqtEquipmentMaster[] @relation("BqtEquipmentMasterSubCategoryRelation")
+  propertyModule   PropertyModule       @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_sub_category_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, subCategoryName])
+  @@unique([propertyCode, category, subCategoryName], map: "bqt_subcat_parent_name_key")
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_sub_category")
+}
+
+model BqtEquipmentMaster {
+  propertyCode    String         @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey      @default(bqt) @map("module_key")
+  rowIndex        Int            @map("row_index")
+  code            Int
+  category        String         @db.VarChar(30)
+  subCategoryName String         @map("sub_category_name") @db.VarChar(30)
+  equipmentName   String         @map("equipment_name") @db.VarChar(30)
+  inhouseQuantity Int            @map("inhouse_quantity")
+  inhouseRate     Decimal        @map("inhouse_rate") @db.Decimal(65, 30)
+  taxDetails      String         @map("tax_details") @db.VarChar(30)
+  subCategory     BqtSubCategory @relation("BqtEquipmentMasterSubCategoryRelation", fields: [propertyCode, category, subCategoryName], references: [propertyCode, category, subCategoryName], onDelete: Restrict)
+  propertyModule  PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_equipment_master_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, equipmentName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_equipment_master")
+}
+
+model BqtAssociatedRoom {
+  propertyCode       String         @map("property_code") @db.VarChar(30)
+  moduleKey          ModuleKey      @default(bqt) @map("module_key")
+  rowIndex           Int            @map("row_index")
+  code               Int
+  associatedRoomName String         @map("associated_room_name") @db.VarChar(30)
+  shortName          String         @map("short_name") @db.VarChar(15)
+  location           String         @db.VarChar(30)
+  floor              String         @db.VarChar(30)
+  greenRoom          String         @map("green_room") @db.VarChar(3)
+  storageRoom        String         @map("storage_room") @db.VarChar(3)
+  preFunctionArea    String         @map("pre_function_area") @db.VarChar(3)
+  units              String         @db.VarChar(3)
+  length             Decimal        @db.Decimal(65, 30)
+  breadth            Decimal        @db.Decimal(65, 30)
+  height             Decimal        @db.Decimal(65, 30)
+  area               String         @db.Text
+  propertyModule     PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_associated_room_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, associatedRoomName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_associated_room")
+}
+
+model BqtFunctionRoomFeatures {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  description    String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_function_room_features_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_function_room_features")
+}
+
+model BqtFunctionRoomSetupStyle {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(15)
+  setup          String         @db.VarChar(10)
+  minimumPax     Int            @map("minimum_pax")
+  maximumPax     Int            @map("maximum_pax")
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_function_room_setup_style_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_function_room_setup_style")
+}
+
+model BqtCancellationPolicy {
+  propertyCode      String         @map("property_code") @db.VarChar(30)
+  moduleKey         ModuleKey      @default(bqt) @map("module_key")
+  rowIndex          Int            @map("row_index")
+  code              Int
+  description       String         @db.VarChar(30)
+  daysFrom          Int            @map("days_from")
+  daysTo            Int            @map("days_to")
+  type              String         @db.VarChar(10)
+  amountValueAmount Decimal        @map("amount_value_amount") @db.Decimal(65, 30)
+  propertyModule    PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_cancellation_policy_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code, daysFrom])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_cancellation_policy")
+}
+
+model BqtFunctionRoom1 {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  longName       String         @map("long_name") @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(15)
+  location       String         @db.VarChar(30)
+  floor          String         @db.VarChar(30)
+  securityType   String         @map("security_type") @db.VarChar(7)
+  units          String         @db.VarChar(3)
+  length         Decimal        @db.Decimal(65, 30)
+  breadth        Decimal        @db.Decimal(65, 30)
+  height         Decimal        @db.Decimal(65, 30)
+  area           String         @db.Text
+  doors          String         @db.VarChar(2)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_function_room_1_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_function_room_1")
+}
+
+model BqtFunctionRoom2 {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  functionRoom   String         @map("function_room") @db.VarChar(30)
+  associatedRoom String         @map("associated_room") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_function_room_2_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, functionRoom, associatedRoom])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_function_room_2")
+}
+
+model BqtFunctionRoom3 {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  functionRoom   String         @map("function_room") @db.VarChar(30)
+  features       String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_function_room_3_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, functionRoom, features])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_function_room_3")
+}
+
+model BqtFunctionRoom4 {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  functionRoom   String         @map("function_room") @db.VarChar(30)
+  seatingStyle   String         @map("seating_style") @db.VarChar(30)
+  capacity       Int
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_function_room_4_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, functionRoom, seatingStyle])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_function_room_4")
+}
+
+model BqtEventTypes {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int
+  description    String         @db.VarChar(30)
+  type           String         @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_event_types_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_event_types")
+}
+
+model BqtBanquetMenuMaster {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(bqt) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  itemCode       Int            @map("item_code")
+  name           String         @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  menuGroup      String         @map("menu_group") @db.VarChar(30)
+  kitchenCode    String         @map("kitchen_code") @db.VarChar(3)
+  cost           Decimal        @db.Decimal(65, 30)
+  menuType       String         @map("menu_type") @db.VarChar(10)
+  defaultBill    Int            @map("default_bill")
+  printOrder     Int            @map("print_order")
+  discountFlag   String         @map("discount_flag") @db.VarChar(3)
+  ncFlag         String         @map("nc_flag") @db.VarChar(3)
+  description    String?        @db.VarChar(10)
+  uom            String         @db.VarChar(30)
+  currency       String         @db.VarChar(3)
+  rate           Decimal        @db.Decimal(65, 30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_banquet_menu_master_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, itemCode, name, description])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_banquet_menu_master")
+}
+
+model BqtItemClassification {
+  propertyCode       String         @map("property_code") @db.VarChar(30)
+  moduleKey          ModuleKey      @default(bqt) @map("module_key")
+  rowIndex           Int            @map("row_index")
+  itemCode           Int            @map("item_code")
+  banquetMenuGroup   String         @map("banquet_menu_group") @db.VarChar(30)
+  itemType           String         @map("item_type") @db.VarChar(25)
+  foodClassification String         @map("food_classification") @db.VarChar(7)
+  cateringType       String         @map("catering_type") @db.VarChar(10)
+  propertyModule     PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_item_classification_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, itemCode])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_item_classification")
+}
+
+model BqtServiceManagers {
+  propertyCode     String         @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey      @default(bqt) @map("module_key")
+  rowIndex         Int            @map("row_index")
+  code             Int
+  name             String         @db.VarChar(30)
+  designation      String         @db.VarChar(30)
+  department       String         @db.VarChar(30)
+  emailId          String         @map("email_id") @db.VarChar(200)
+  alternateEmail   String?        @map("alternate_email") @db.VarChar(200)
+  mobileNumber     String         @map("mobile_number") @db.VarChar(30)
+  alternateContact String?        @map("alternate_contact") @db.VarChar(30)
+  propertyModule   PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "bqt_service_managers_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("bqt_service_managers")
+}
+
+model MmStoresCreation {
+  propertyCode    String         @map("property_code") @db.VarChar(30)
+  moduleKey       ModuleKey      @default(mm) @map("module_key")
+  rowIndex        Int            @map("row_index")
+  storeCode       String         @map("store_code") @db.VarChar(3)
+  name            String         @db.VarChar(30)
+  shortName       String         @map("short_name") @db.VarChar(10)
+  storeType       String         @map("store_type") @db.VarChar(17)
+  rateCalculation String         @map("rate_calculation") @db.VarChar(16)
+  mainStore       String?        @map("main_store") @db.VarChar(30)
+  propertyModule  PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mm_stores_creation_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, storeCode])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("mm_stores_creation")
+}
+
+model MmItemGroups {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mm) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  groupCode      Int            @map("group_code")
+  name           String         @db.VarChar(30)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  groupType      String         @map("group_type") @db.VarChar(13)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mm_item_groups_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, groupCode])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("mm_item_groups")
+}
+
+model MmItemLocations {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mm) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  locationCode   String         @map("location_code") @db.VarChar(3)
+  description    String         @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mm_item_locations_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, locationCode])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("mm_item_locations")
+}
+
+model MmInventoryMaster {
+  propertyCode     String         @map("property_code") @db.VarChar(30)
+  moduleKey        ModuleKey      @default(mm) @map("module_key")
+  rowIndex         Int            @map("row_index")
+  itemCode         Int            @map("item_code")
+  storeName        String         @map("store_name") @db.VarChar(30)
+  name             String         @db.VarChar(50)
+  itemGroup        String         @map("item_group") @db.VarChar(30)
+  itemType         String         @map("item_type") @db.VarChar(13)
+  conversionFactor Decimal        @map("conversion_factor") @db.Decimal(65, 30)
+  convFactorUom    String         @map("conv_factor_uom") @db.VarChar(3)
+  issueUom         String         @map("issue_uom") @db.VarChar(3)
+  propertyModule   PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mm_inventory_master_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, itemCode])
+  @@index([propertyCode, moduleKey])
+  @@map("mm_inventory_master")
+}
+
+model MmTermsOfPayment {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mm) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           String         @db.VarChar(3)
+  longName       String         @map("long_name") @db.VarChar(60)
+  sequence       Int
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mm_terms_of_payment_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, longName])
+  @@index([propertyCode, moduleKey])
+  @@map("mm_terms_of_payment")
+}
+
+model MmVendorMaster {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(mm) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  supplierCode   String         @map("supplier_code") @db.VarChar(7)
+  title          String?        @db.VarChar(10)
+  name           String         @db.VarChar(60)
+  address        String         @db.VarChar(100)
+  city           String         @db.VarChar(30)
+  state          String         @db.VarChar(30)
+  country        String         @db.VarChar(30)
+  currency       String         @db.VarChar(3)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "mm_vendor_master_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, supplierCode])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("mm_vendor_master")
+}
+
+model GsPropertyDetails {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  shortName      String         @map("short_name") @db.VarChar(10)
+  addressLine1   String         @map("address_line1") @db.VarChar(40)
+  addressLine2   String?        @map("address_line2") @db.VarChar(40)
+  addressLine3   String?        @map("address_line3") @db.VarChar(40)
+  city           String         @map("city") @db.VarChar(30)
+  state          String         @map("state") @db.VarChar(30)
+  country        String         @map("country") @db.VarChar(30)
+  zipCode        String?        @map("zip_code") @db.VarChar(30)
+  telephoneNo    String?        @map("telephone_no") @db.VarChar(40)
+  emailId        String?        @map("email_id") @db.VarChar(100)
+  webAddress     String?        @map("web_address") @db.VarChar(40)
+  gstNumber      String?        @map("gst_number") @db.VarChar(30)
+  panNumber      String?        @map("pan_number") @db.VarChar(30)
+  tinNumber      String?        @map("tin_number") @db.VarChar(30)
+  cinNumber      String?        @map("cin_number") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_property_details_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_property_details")
+}
+
+model GsAutoEmailCredentials {
+  propertyCode       String         @map("property_code") @db.VarChar(30)
+  moduleKey          ModuleKey      @default(gs) @map("module_key")
+  rowIndex           Int            @map("row_index")
+  emailId            String         @map("email_id") @db.VarChar(100)
+  passwordCiphertext String         @map("password") @db.VarChar(255)
+  smtpAddress        String         @map("smtp_address") @db.VarChar(100)
+  portNumber         Int            @map("port_number")
+  sslTrueFalse       String         @map("ssl_true_false") @db.VarChar(30)
+  propertyModule     PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_auto_email_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_auto_email")
+}
+
+model GsDepartments {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  description    String         @map("description") @db.VarChar(30)
+  code           Int            @map("code")
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_departments_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_departments")
+}
+
+model GsCostCenters {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  description    String         @map("description") @db.VarChar(30)
+  code           Int            @map("code")
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_cost_centers_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_cost_centers")
+}
+
+model GsDesignations {
+  propertyCode   String            @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey         @default(gs) @map("module_key")
+  rowIndex       Int               @map("row_index")
+  code           String            @map("code") @db.VarChar(3)
+  description    String            @map("description") @db.VarChar(30)
+  shortName      String            @map("short_name") @db.VarChar(10)
+  type           String            @map("type") @db.VarChar(30)
+  userCreation1s GsUserCreation1[]
+  propertyModule PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_designations_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_designations")
+}
+
+model GsUnitOfMeasurement {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  name           String         @map("name") @db.VarChar(30)
+  code           String         @map("code") @db.VarChar(3)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_uom_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_uom")
+}
+
+model GsReasonCodes {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  module         String         @map("module") @db.VarChar(30)
+  code           String         @map("code") @db.VarChar(3)
+  description    String         @map("description") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_reason_codes_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, module, code])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_reason_codes")
+}
+
+model GsCurrencies {
+  propertyCode      String            @map("property_code") @db.VarChar(30)
+  moduleKey         ModuleKey         @default(gs) @map("module_key")
+  rowIndex          Int               @map("row_index")
+  currencyCode      String            @map("currency_code") @db.VarChar(3)
+  name              String            @map("name") @db.VarChar(30)
+  shortName         String            @map("short_name") @db.VarChar(10)
+  type              String            @map("type") @db.VarChar(30)
+  localForeign      String            @map("local_foreign") @db.VarChar(30)
+  standardRate      Decimal           @map("standard_rate") @db.Decimal(18, 2)
+  millionLakh       String            @map("million_lakh") @db.VarChar(30)
+  textBeforeDecimal String            @map("text_before_decimal") @db.VarChar(20)
+  textAfterDecimal  String            @map("text_after_decimal") @db.VarChar(20)
+  decimalLength     Int               @map("decimal_length")
+  exchangeRates     GsExchangeRates[]
+  propertyModule    PropertyModule    @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_currencies_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, currencyCode])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_currencies")
+}
+
+model GsExchangeRates {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  currencyCode   String         @map("currency_code") @db.VarChar(3)
+  exchangeRate   Decimal        @map("exchange_rate") @db.Decimal(18, 2)
+  currency       GsCurrencies   @relation(fields: [propertyCode, currencyCode], references: [propertyCode, currencyCode], onDelete: Cascade)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_exchange_rates_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, currencyCode])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_exchange_rates")
+}
+
+model GsTaxCodes {
+  propertyCode      String               @map("property_code") @db.VarChar(30)
+  moduleKey         ModuleKey            @default(gs) @map("module_key")
+  rowIndex          Int                  @map("row_index")
+  taxCode           String               @map("tax_code") @db.VarChar(3)
+  name              String               @map("name") @db.VarChar(30)
+  shortName         String               @map("short_name") @db.VarChar(10)
+  fom               String               @map("fom") @db.VarChar(30)
+  pos               String               @map("pos") @db.VarChar(30)
+  bqt               String               @map("bqt") @db.VarChar(30)
+  pur               String               @map("pur") @db.VarChar(30)
+  taxStructureRates GsTaxStructuresTax[]
+  propertyModule    PropertyModule       @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_tax_codes_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, taxCode])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_tax_codes")
+}
+
+model GsTaxStructures {
+  propertyCode   String               @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey            @default(gs) @map("module_key")
+  rowIndex       Int                  @map("row_index")
+  revenueName    String               @map("revenue_name") @db.VarChar(30)
+  sacCode        String?              @map("sac_code") @db.VarChar(15)
+  taxRates       GsTaxStructuresTax[]
+  propertyModule PropertyModule       @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_tax_structures_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, revenueName])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_tax_structures")
+}
+
+model GsSetupCreditCards {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  creditCardType String         @map("credit_card_type") @db.VarChar(10)
+  floorLimit     Decimal        @map("floor_limit") @db.Decimal(18, 2)
+  ccPct          Decimal        @map("cc_pct") @db.Decimal(18, 2)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_credit_cards_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, creditCardType])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_credit_cards")
+}
+
+model GsReligions {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int            @map("code")
+  description    String         @map("description") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_religions_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_religions")
+}
+
+model GsOccupations {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  code           Int            @map("code")
+  description    String         @map("description") @db.VarChar(30)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_occupations_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_occupations")
+}
+
+model GsUpiMode {
+  propertyCode   String         @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey      @default(gs) @map("module_key")
+  rowIndex       Int            @map("row_index")
+  description    String         @map("description") @db.VarChar(30)
+  code           String         @map("code") @db.VarChar(3)
+  shortName      String         @map("short_name") @db.VarChar(10)
+  propertyModule PropertyModule @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_upi_mode_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, code])
+  @@unique([propertyCode, description])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_upi_mode")
+}
+
+model GsUserCreation1 {
+  propertyCode      String           @map("property_code") @db.VarChar(30)
+  moduleKey         ModuleKey        @default(gs) @map("module_key")
+  rowIndex          Int              @map("row_index")
+  name              String           @map("name") @db.VarChar(30)
+  shortName         String           @map("short_name") @db.VarChar(10)
+  designation       String           @map("designation") @db.VarChar(30)
+  fom               String           @map("fom") @db.VarChar(30)
+  hsk               String           @map("hsk") @db.VarChar(30)
+  pos               String           @map("pos") @db.VarChar(30)
+  acr               String           @map("acr") @db.VarChar(30)
+  tel               String           @map("tel") @db.VarChar(30)
+  sm                String           @map("sm") @db.VarChar(30)
+  bnq               String           @map("bnq") @db.VarChar(30)
+  mem               String           @map("mem") @db.VarChar(30)
+  fas               String           @map("fas") @db.VarChar(30)
+  inv               String           @map("inv") @db.VarChar(30)
+  cst               String           @map("cst") @db.VarChar(30)
+  pay               String           @map("pay") @db.VarChar(30)
+  eng               String           @map("eng") @db.VarChar(30)
+  gen               String           @map("gen") @db.VarChar(30)
+  userCreation2     GsUserCreation2?
+  designationRecord GsDesignations   @relation(fields: [propertyCode, designation], references: [propertyCode, description], onDelete: Cascade)
+  propertyModule    PropertyModule   @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_user_creation_1_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, name])
+  @@unique([propertyCode, shortName])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_user_creation_1")
+}
+
+model GsUserCreation2 {
+  propertyCode                        String          @map("property_code") @db.VarChar(30)
+  moduleKey                           ModuleKey       @default(gs) @map("module_key")
+  rowIndex                            Int             @map("row_index")
+  name                                String          @map("name") @db.VarChar(30)
+  operationAccess                     String          @map("operation_access") @db.VarChar(30)
+  reportsAccess                       String          @map("reports_access") @db.VarChar(30)
+  lookupAccess                        String          @map("lookup_access") @db.VarChar(30)
+  setupAccess                         String          @map("setup_access") @db.VarChar(30)
+  creationOfNewUsersGiveAccessToUsers String          @map("creation_of_new_users_give_access_to_users") @db.VarChar(30)
+  userCreation1                       GsUserCreation1 @relation(fields: [propertyCode, name], references: [propertyCode, name], onDelete: Cascade)
+  propertyModule                      PropertyModule  @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_user_creation_2_property_module_fkey")
+
+  @@id([propertyCode, rowIndex])
+  @@unique([propertyCode, name])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_user_creation_2")
+}
+
+model GsTaxStructuresTax {
+  propertyCode   String          @map("property_code") @db.VarChar(30)
+  moduleKey      ModuleKey       @default(gs) @map("module_key")
+  revenueName    String          @map("revenue_name") @db.VarChar(30)
+  taxCode        String          @map("tax_code") @db.VarChar(3)
+  rate           Decimal         @db.Decimal(5, 2)
+  taxStructure   GsTaxStructures @relation(fields: [propertyCode, revenueName], references: [propertyCode, revenueName], onDelete: Cascade)
+  taxCodeRecord  GsTaxCodes      @relation(fields: [propertyCode, taxCode], references: [propertyCode, taxCode], onDelete: Cascade)
+  propertyModule PropertyModule  @relation(fields: [propertyCode, moduleKey], references: [propertyCode, moduleKey], onDelete: Cascade, map: "gs_tax_structure_rates_property_module_fkey")
+
+  @@id([propertyCode, revenueName, taxCode])
+  @@index([propertyCode, moduleKey])
+  @@map("gs_tax_structure_rates")
+}
+

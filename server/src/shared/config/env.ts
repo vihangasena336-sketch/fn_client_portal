@@ -15,11 +15,11 @@ let databaseProtocol: string;
 try {
   databaseProtocol = new URL(databaseUrl).protocol;
 } catch {
-  throw new Error("DATABASE_URL must be a valid MySQL connection URL.");
+  throw new Error("DATABASE_URL must be a valid MySQL or PostgreSQL connection URL.");
 }
 
-if (databaseProtocol !== "mysql:") {
-  throw new Error("DATABASE_URL must use the mysql:// scheme.");
+if (!["mysql:", "postgres:", "postgresql:"].includes(databaseProtocol)) {
+  throw new Error("DATABASE_URL must use the mysql://, postgres://, or postgresql:// scheme.");
 }
 
 if (!syncAdminUsername || !syncAdminPassword || syncAdminPassword.length < 16) {
@@ -68,6 +68,7 @@ export const env = {
   nodeEnv,
   port: parsedPort,
   corsOrigins,
+  databaseProvider: databaseProtocol === "mysql:" ? "mysql" : "postgresql",
   syncAdminUsername,
   syncAdminPassword,
   gsEmailEncryptionKey

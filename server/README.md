@@ -1,6 +1,6 @@
 # Fortune Next API
 
-The API serves the dashboard and module assets from the project root, authenticates users against MySQL, and scopes module data to the signed-in property. General Setup, Front Office, Financial Management, HR & Payroll, Maintenance Management, POS, Accounts Receivables, Housekeeping & Laundry, Banquets, and Materials Management support server-side relational persistence.
+The API serves the dashboard and module assets from the project root, authenticates users against the configured MySQL or PostgreSQL database, and scopes module data to the signed-in property. General Setup, Front Office, Financial Management, HR & Payroll, Maintenance Management, POS, Accounts Receivables, Housekeeping & Laundry, Banquets, and Materials Management support server-side relational persistence.
 
 ## Architecture
 
@@ -17,8 +17,8 @@ The API serves the dashboard and module assets from the project root, authentica
 - `src/modules/gs/` - typed General Setup screen models, validation, and sync routes
 - `src/modules/auth/`, `property/`, `users/` - account and property APIs
 - `src/shared/` - middleware, database, configuration, types, and password/health services
-- `prisma/schema.prisma` - MySQL tenant, user, session, and typed GS/FO/FIN/HR/MNT/POS/ACR/HK/BQT/MM screen models
-- `prisma/migrations/` - committed schema migrations
+- `prisma/schema.prisma` and `prisma/migrations/` - existing MySQL schema and migration history
+- `prisma/postgres/schema.prisma` and `prisma/postgres/migrations/` - PostgreSQL/Supabase schema and migration history
 - `prisma/seed.ts` - module screen catalogs and IDS administrator bootstrap
 - `prisma/migrate-module-rows.ts` - idempotent backfill from the former JSON row table
 - `tests/` - password, GS/FO/FIN/HR/MNT/POS/ACR/HK/BQT/MM, and relational-field validation tests
@@ -73,6 +73,22 @@ Prerequisites: Node.js LTS and MySQL Server 8.0+. MySQL Workbench is an optional
 6. Use **Users** in the admin panel to create property-user accounts. Each user is assigned to exactly one property; a property can have multiple users. Usernames must be unique across property-user accounts so the server can identify the assigned property at sign-in. Admins choose which of the property's enabled modules each user may access. A user needs both an individual grant and an enabled property module to use it; toggling a property module does not alter individual grants. Property users sign in at `/` with only their username and password; the server loads their assigned property. The standalone Module access and Audit logs sections are still scaffolds; module assignments are managed from each property. For property-scoped data entry, open a supported module and use **Server** to test API/database health and explicitly save or load that module. A module-level save replaces that module's server copy. General Setup, Front Office, POS, Accounts Receivables, Financial Management, HR & Payroll, Housekeeping & Laundry, Banquets, Materials Management, and Maintenance Management also have per-screen **Save and Next** actions: each validates and saves only the current screen, preserves the other screens in that module, and advances only after a successful save. On POS Menu Master, staged importer rows must be confirmed before they can be saved. Existing data replacement is confirmed and stale concurrent saves are rejected by revision checks.
 
 `npm run build` creates the production JavaScript bundle, and `npm start` starts it. In production, set `NODE_ENV=production`, serve only over HTTPS, store secrets outside the source tree, and restrict network/database access. If the frontend is hosted on another origin, configure its exact origin in `CORS_ORIGINS` and configure cookie credentials consistently; same-origin hosting is the supported default.
+
+## PostgreSQL/Supabase preparation
+
+The PostgreSQL schema and migration history are maintained separately from the existing MySQL schema. Do not apply `prisma/migrations/` to Supabase. Start from `.env.postgres.example`, placing Supabase's transaction-pooler URL in `DATABASE_URL` and its direct or session-pooler URL in `DIRECT_URL`; use session mode when the direct endpoint is unreachable over IPv6, and do not use transaction mode for migrations. Copy the exact strings from Supabase Connect, including required query parameters; never commit real URLs or passwords. Validate and generate the PostgreSQL Prisma client with `npm run prisma:validate:postgres` and `npm run prisma:generate:postgres`; deploy its schema with `npm run prisma:deploy:postgres`. `npm run build:postgres` generates that client before compiling the API.
+
+### Vercel preview deployment
+
+Keep the Vercel project root at the repository root. `api/index.ts` handles `/api`, and `api/[...path].ts` forwards nested API paths to the Express app. Vercel serves the curated frontend files from `server/vercel-static`; the build script copies only the file types and module directories allowed by the local static middleware. `vercel.json` installs the server dependencies, builds the PostgreSQL client and API, prepares those static assets, and includes the generated Prisma query engine in the functions.
+
+Before creating a preview, configure Vercel's private environment variables for the PostgreSQL `DATABASE_URL`, `DIRECT_URL`, `SYNC_ADMIN_USERNAME`, `SYNC_ADMIN_PASSWORD`, and `GS_EMAIL_ENCRYPTION_KEY`. Do not expose database credentials or service-role keys to browser code. Deploy a Preview first and test sign-in, admin access, and a saved client record against Supabase; do not promote it or cut over production until the checks pass. Keep the MySQL database and backup until then.
+
+After deploying the PostgreSQL schema, `npm run db:seed:postgres` seeds the module-screen catalog and creates the IDS administrator using `SYNC_ADMIN_USERNAME` and `SYNC_ADMIN_PASSWORD` from `.env`. It hashes the application password and creates the administrator only when that username is not already an IDS administrator; rerunning it does not reset an existing password. This does not copy MySQL properties, property users, or module data. Keep the MySQL database and backup until any separately planned data transfer is complete and verified.
+
+### Controlled MySQL-to-PostgreSQL transfer
+
+The transfer utility reads from `MYSQL_SOURCE_URL` (or `DATABASE_URL` when it is still MySQL) and writes to `DIRECT_URL`. Before running it, make a fresh MySQL backup, stop application writes, and deploy the PostgreSQL schema. `npm run db:check-transfer-schema` generates isolated transfer clients and checks the model/foreign-key layout without contacting either database. `npm run db:transfer:mysql-to-postgres` then refuses mismatched schemas or any non-empty application table in PostgreSQL, copies rows in foreign-key order inside a transaction, verifies row counts, and leaves MySQL unchanged. It reads the live MySQL database; to transfer only from the backup, restore that backup to a separate MySQL staging database and set `MYSQL_SOURCE_URL` privately. Never paste connection URLs into chat or commit them.
 
 Admin sessions are server-managed, HttpOnly, and do not require a property selection. Configure a private password of at least 16 characters in `.env`; do not commit or share the file.
 

@@ -2,6 +2,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+generator mysqlTransfer {
+  provider = "prisma-client-js"
+  output   = "./generated/mysql-transfer"
+}
+
 generator erd {
   provider                  = "prisma-erd-generator"
   output                    = "./ERD.md"

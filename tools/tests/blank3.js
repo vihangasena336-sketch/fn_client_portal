@@ -1,0 +1,12 @@
+const L=require('./lib.js');(async()=>{const {b,p}=await L.open();await L.login(p,'Hotel Alpha','ALP');await p.click('.mod[data-mod=pos]');const f=p.frameLocator('#frame-pos');await f.locator('#side button').first().waitFor();p.on('dialog',d=>d.accept());
+const nav=async n=>{await f.locator('#side button').nth(n-1).click();await p.waitForTimeout(250)};
+const paste=async rows=>{await f.locator('#bPaste').click();await f.locator('#pasteBox').fill(rows.map(r=>r.join('\t')).join('\n'));await f.locator('#mFoot button.primary').click();await p.waitForTimeout(250)};
+await nav(1);await paste([['COF','Coffee Shop','CoffeeShop','Normal','Yes','Yes','Nearer','1','F&B Service','Coffee Shop','Yes','No','Yes']]);
+await nav(10);await f.locator('#tbOutlet').selectOption('COF');await f.locator('#tbPrefix').fill('T');await f.locator('#tbStart').fill('1');await f.locator('#tbCount').fill('5');await f.locator('#tbCovers').fill('4');await f.locator('#tbLoc').fill('Indoor');
+await f.locator('#bPrepareTables').click();await p.waitForTimeout(400);
+console.log('preview rows',await f.locator('#tbPreview tbody tr').count());
+await f.locator('#tbPreview').scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/tm_preview.png'});
+await f.locator('#bConfirmTables').click();await p.waitForTimeout(500);
+console.log('rows in table (data-r)',await f.locator('#panel tr[data-r]').count(),'tr total',await f.locator('#panel table.grid tbody tr, #panel .tablewrap tbody tr').count());
+await f.locator('.tablewrap').first().scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/tm_final.png'});
+await b.close()})();

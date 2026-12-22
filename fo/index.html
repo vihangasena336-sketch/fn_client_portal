@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FORTUNE NEXT – MODULE – FRONT OFFICE</title>
+<meta name="theme-color" content="#F28C28">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+<div class="login" id="login">
+  <form class="lcard" id="loginForm" autocomplete="off" novalidate>
+    <div class="logo logo-wordmark" aria-hidden="true">FORTUNE NEXT</div>
+    <h1 class="lh">FORTUNE NEXT</h1>
+    <p class="lsub"><span class="fo-mark" aria-hidden="true">⌂</span> MODULE – FRONT OFFICE</p>
+    <label for="lHotel">Hotel Name</label>
+    <input id="lHotel" type="text" maxlength="60" placeholder="Enter hotel / property name" autocomplete="organization" required>
+    <label for="lCode">Property Code</label>
+    <input id="lCode" type="text" maxlength="30" placeholder="Enter IDS property code" autocomplete="off" required>
+    <label for="lUser">Username</label>
+    <input id="lUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="lPass">Password</label>
+    <input id="lPass" type="password" autocomplete="current-password">
+    <div class="lerr" id="lErr" role="alert" hidden></div>
+    <button class="btn primary" id="lGo" type="submit">Login</button>
+  </form>
+</div>
+<header class="top">
+  <h1 class="sr-only">FORTUNE NEXT – MODULE – FRONT OFFICE</h1>
+  <div class="brand">
+    <div class="brand-stack">
+      <div class="logo logo-wordmark" aria-label="Fortune Next">FORTUNE NEXT</div>
+      <p class="sub"><span class="fo-mark" aria-hidden="true">⌂</span> MODULE – FRONT OFFICE</p>
+    </div>
+  </div>
+  <div class="hotel">
+    <label for="hotel">Hotel name</label>
+    <input id="hotel" type="text" maxlength="60" placeholder="Captured at login" autocomplete="organization" readonly>
+    <span id="propertyCode" class="property-code">Property code not set</span>
+  </div>
+  <div class="actions">
+    <span id="saveStatus" class="save-status" role="status" aria-live="polite">Changes not saved yet</span>
+    <button class="btn sm progress-top" id="btnProgressTop" type="button">Progress</button>
+    <button class="btn" id="btnCheck" type="button">Check my entries</button>
+    <button class="btn primary" id="btnGen" type="button">Generate Excel</button>
+    <button class="btn logout" id="btnLogout" type="button">Save &amp; exit</button>
+    <button class="btn ghost" id="btnMore" type="button" aria-haspopup="true">⋯</button>
+    <div class="menu" id="menu" hidden>
+      <button type="button" id="btnProgress">Progress overview</button>
+      <button type="button" id="btnClearPage">Delete all rows on current page</button>
+      <button type="button" id="btnSaveDraft">Save draft file</button>
+      <button type="button" id="btnLoadDraft">Open draft file</button>
+      <button type="button" id="btnLogout2">Save &amp; exit</button>
+      <button type="button" id="btnResetAll">Clear everything</button>
+    </div>
+    <input type="file" id="fileDraft" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Modules"></nav>
+  <main class="main">
+    <div class="mobnav">
+      <button class="btn" id="mPrev" type="button" aria-label="Previous module">‹</button>
+      <select id="mSel" aria-label="Choose module"></select>
+      <button class="btn" id="mNext" type="button" aria-label="Next module">›</button>
+    </div>
+    <div id="panel"></div>
+  </main>
+  <aside class="help" id="helpPanel" aria-label="What this is used for and how to fill this page"></aside>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle"></h2>
+    <div id="mBody"></div>
+    <div class="row-end" id="mFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../admin-export-mode.js"></script>
+<script src="jszip.min.js"></script>
+<script src="config.js"></script>
+<script src="template.js"></script>
+<script src="app.js"></script>
+<script src="import.js"></script>
+</body>
+</html>

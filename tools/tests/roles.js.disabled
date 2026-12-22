@@ -1,0 +1,48 @@
+// Role logins: IDS = full control (version picker); module logins (FO, POS, ACR, MM ...) see only their own module, limited by the IDS-set version.
+const L=require('./lib.js');
+(async()=>{const {b,p,errs}=await L.open();let pass=0,fail=0;const ok=(n,c,x)=>{if(c){pass++;console.log('PASS',n)}else{fail++;console.log('FAIL',n,x||'')}};
+ const vis=()=>p.evaluate(()=>[...document.querySelectorAll('.mod')].filter(b=>!b.hidden&&b.offsetParent).map(b=>b.dataset.mod));
+ const out=async()=>{await p.click('#ubOut');await p.waitForTimeout(700)};
+ const bad=async(u,pw)=>{await p.fill('#lHotel','Role Hotel');await p.fill('#lCode','ROL');await p.fill('#lUser',u);await p.fill('#lPass',pw);await p.click('#lGo');await p.waitForTimeout(200);return !(await p.locator('#lErr').isHidden())};
+ await p.goto(process.env.BASE||'http://localhost:8765/index.html');
+ // wrong credentials
+ ok('R1 unknown user rejected',await bad('ABC','dbshipment'));
+ ok('R2 module user with a wrong password rejected',await bad('FO','wrong'));
+ ok('R3 module name only, no password rejected',await bad('POS',''));
+ // module user on a fresh browser: version not set yet
+ await L.login(p,'Role Hotel','ROL',null,'FO');await p.waitForTimeout(300);
+ ok('R4 FO login before IDS has set a version -> told to ask IDS',await p.locator('#noAcc').isVisible()&&/not set yet/.test(await p.locator('#noAcc').innerText())&&(await vis()).length===0);
+ ok('R5 module user cannot see the version button',await p.locator('#ubVer').isHidden()&&/User: FO/.test(await p.locator('#ubUser').innerText()));
+ await out();
+ // IDS sets Genie
+ await L.login(p,'Role Hotel','ROL','genie','IDS');await p.waitForTimeout(200);
+ ok('R6 IDS login: version button visible and Genie modules shown',await p.locator('#ubVer').isVisible()&&(await vis()).sort().join()==='acr,fo,gs,mm,pos'&&/User: IDS/.test(await p.locator('#ubUser').innerText()));
+ await out();
+ // module logins under Genie
+ for(const [u,k] of [['FO','fo'],['pos','pos'],['ACR','acr'],['mm','mm'],['GS','gs']]){
+   await L.login(p,'Role Hotel','ROL',null,u);await p.waitForTimeout(400);
+   const v=await vis();ok(`R7 ${u} login shows only the ${k} module`,v.join()===k&&await p.locator('#frame-'+k).count()===1&&await p.locator('#noAcc').isHidden(),v.join());
+   ok(`R8 ${u}: no other module frame was opened`,await p.locator('.frames iframe').count()===1);
+   await out();}
+ // module not in the version
+ for(const [u,t] of [['FIN','FINANCIAL'],['hr','HR'],['MNT','MAINTENANCE']]){
+   await L.login(p,'Role Hotel','ROL',null,u);await p.waitForTimeout(300);
+   ok(`R9 ${u} (not in Genie) -> not available message, no module`,await p.locator('#noAcc').isVisible()&&/not included/.test(await p.locator('#noAcc').innerText())&&(await vis()).length===0&&await p.locator('.frames iframe.on').count()===0);
+   await out();}
+ // hash cannot open another module for a module user
+ await L.login(p,'Role Hotel','ROL',null,'FO');await p.waitForTimeout(300);
+ await p.evaluate(()=>{location.hash='#pos'});await p.waitForTimeout(300);
+ ok('R10 changing the URL hash does not open another module',(await vis()).join()==='fo'&&await p.locator('#frame-pos').count()===0);
+ await p.reload();await p.waitForTimeout(500);
+ ok('R11 reload keeps the module user on his module only',(await vis()).join()==='fo'&&await p.locator('#ubVer').isHidden());
+ await out();
+ // IDS adds Finance as add-on -> FIN login works
+ await L.login(p,'Role Hotel','ROL',null,'IDS');await p.waitForTimeout(300);
+ await p.click('#ubVer');await p.locator('#vAddList label',{hasText:'Financial'}).locator('input').check();await L.ok(p);await p.waitForTimeout(300);await out();
+ await L.login(p,'Role Hotel','ROL',null,'FIN');await p.waitForTimeout(400);
+ ok('R12 Genie + Finance add-on: FIN login now works, shows only Finance',(await vis()).join()==='fin'&&await p.locator('#noAcc').isHidden());
+ await out();
+ // after logout the role is gone
+ ok('R13 logout returns to the login screen and clears the role',await p.locator('#login').isVisible()&&await p.evaluate(()=>!sessionStorage.getItem('ids_suite_role')));
+ ok('R14 no JS errors',errs.length===0,errs.join('|'));
+ await b.close();console.log(pass+' pass '+fail+' fail');process.exit(fail?1:0)})();

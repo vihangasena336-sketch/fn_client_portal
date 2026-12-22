@@ -1,0 +1,45 @@
+DB SHIPMENT / IDS NEXT Front Office — Round 3 patch notes
+
+Based on DB Entry UI - Feedback Report Round 3 v3.0 (28 October 2026).
+
+Implemented in source:
+- Sidebar short labels; full module/page and Excel sheet names are preserved.
+- Sidebar and table header word wrapping corrected to avoid splitting words.
+- Status badges remain below/after navigation labels for consistent readability.
+- Name and Short Name help text uses a concise min-to-max character range when the configured column has those names and limits.
+- Progress shortcut added to the top bar and wired to the existing Progress overview.
+- Outlet Settlements adds column-wise All Yes / All No actions for used rows only, with confirmation and a toast. Individual cells remain editable.
+- Relationship guide aligned to the left.
+- Billing Instructions row limit corrected from 1,548 to 1,500.
+- Revenue Code default wording corrected to Early Check-in Charges; Miscellaneous Charges was already spelled correctly in the supplied source.
+- Guest Preferences serial-number label normalized to Sl. No.
+- Hotel name and property code are already captured at login and shown read-only in the supplied source; retained that implementation.
+
+Verification:
+- JavaScript syntax checks are run before packaging.
+- This package has not been fully browser-tested against all 26 screens, actual Excel output, or offline/PWA behavior. Those remain required acceptance tests.
+
+ROOM MASTER QUICK BULK ENTRY UPDATE
+- Added a Quick Add Multiple Rooms panel above the existing Room Master grid.
+- Generate consecutive numeric room numbers from a starting number and room count.
+- Apply common Room Type, Block, Floor and Max Pax values to the generated group.
+- Max Pax defaults from the selected Room Type when configured; user may override it.
+- Existing room numbers are detected and skipped; existing rows are never overwritten.
+- Added capacity, room-number length, required-field and Block-length checks before insertion.
+- Existing individual row editing/deletion, Excel upload, paste from Excel, validation and workbook mapping remain in place.
+- No existing Room Master columns or IDS Excel template mappings were changed.
+
+ROOM MASTER BULK ENTRY REVISION – INDIVIDUAL FLOOR MAPPING
+- Replaced the single shared Floor field with a two-stage workflow: Prepare Room Preview, then select Floor independently for every generated room.
+- Room Type, Block and Max Pax remain common to the current batch; repeat the batch for another Room Type.
+- Duplicate room numbers already present in Room Master are excluded from the preview and reported as skipped.
+- Confirm & Generate requires a Floor selection for every preview row and does not overwrite existing room records.
+- Existing Room Master individual entry/edit/delete, Excel upload, template columns and mappings remain unchanged.
+
+Room Master follow-up patch (Individual Floor Override + Basement limit)
+- Added a Floor selector to the bulk room entry form. The selected Floor is applied to every new room in the generated sequence.
+- Prepare Room Preview now preselects that Floor for every room; users can change only the individual rooms that are on a different floor. The selected values are retained through Confirm & Generate.
+- Floor selection is mandatory before preparing the preview; every preview row therefore starts with a valid Floor.
+- Restricted Room Master Floor options to Basement 01, Basement 02, and Basement 03; Basement 04 through Basement 10 are no longer offered. Existing non-basement floor options remain unchanged.
+- Existing room records are still skipped on duplicate room number and are never overwritten. Other modules and Excel template mappings were not intentionally changed.
+- Validation performed: JavaScript syntax checks and ZIP integrity check. Browser end-to-end testing remains pending.

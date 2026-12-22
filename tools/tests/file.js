@@ -1,0 +1,6 @@
+const { chromium } = require('/opt/node-tools/node_modules/playwright');
+(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await p.goto('file://'+process.cwd()+'/suite/index.html'); await p.fill('#lHotel','H'); await p.fill('#lCode','C'); await p.fill('#lUser','IDS'); await p.fill('#lPass','dbshipment'); await p.click('#lGo');
+ for(const m of ['gs','pos','fo']){ await p.click('.mod[data-mod='+m+']'); await p.frameLocator('#frame-'+m).locator('#side button').first().waitFor({timeout:8000}).catch(()=>{}); console.log('file://',m,await p.frameLocator('#frame-'+m).locator('#side button').count()); }
+ await p.click('.mod[data-mod=pos]'); const f=p.frameLocator('#frame-pos'); await f.locator('#side button').nth(12).click(); await f.locator('[data-mmv=import]').click(); await f.locator('#mmPdf').setInputFiles('/tmp/menu_in.pdf'); await p.waitForTimeout(1500); console.log('PDF on file://:', (await f.locator('.mm .info').first().innerText().catch(()=>'(no note)')).slice(0,160));
+ console.log(errs.slice(0,5).join('\n')||'no js errors'); await b.close(); })();

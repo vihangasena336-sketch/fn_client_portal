@@ -1,0 +1,356 @@
+/* Clean, professional theme for the IDS Admin shell.
+   Load after base, dashboard and workspace styles. Flat surfaces, thin borders,
+   one accent color (orange) used only for the active item and the main action. */
+
+:root {
+  --bg: #fff8f1;
+  --panel: #fff;
+  --ink: #253247;
+  --muted: #64748b;
+  --line: #e5e7eb;
+  --accent: #f28c28;
+  --accent-soft: #fff0df;
+  --accent-dark: #8a4300;
+  font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+body {
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  border-right: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--panel);
+}
+
+.brand {
+  color: var(--ink);
+}
+
+.brand-mark {
+  border-color: transparent;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.brand-copy {
+  font-size: 0.78rem;
+  letter-spacing: 0.07em;
+}
+
+.brand-copy small {
+  color: var(--muted);
+  font-size: 0.59rem;
+}
+
+.nav-caption {
+  color: var(--muted);
+}
+
+.sidebar nav a {
+  border-radius: 0.6rem;
+  color: var(--muted);
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.sidebar nav a:hover {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  transform: none;
+}
+
+.sidebar nav a[aria-current="page"] {
+  border-left-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.sidebar nav a[aria-current="page"] svg {
+  color: var(--accent-dark);
+}
+
+.sidebar nav a:focus-visible {
+  outline: 3px solid rgb(242 140 40 / 60%);
+  outline-offset: 2px;
+}
+
+.sidebar-footer {
+  padding: 0.9rem 0.4rem 0.2rem;
+  border: 1px solid #f3dfc9;
+  border-radius: 0.75rem;
+  color: var(--ink);
+  background: #fffaf5;
+}
+
+.sidebar-footer small {
+  color: var(--muted);
+}
+
+.status-dot {
+  background: #3cc9ad;
+  box-shadow: none;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.breadcrumbs > span:first-child {
+  color: #8290a2;
+}
+
+.breadcrumbs strong {
+  color: var(--ink);
+}
+
+.avatar {
+  border: 0;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.logout-button {
+  border-radius: 0.6rem;
+  border-color: #d8dfe8;
+  color: #3d4a5c;
+  background: #fff;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.logout-button:hover {
+  border-color: #bcc7d5;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.logout-button:focus-visible {
+  outline: 3px solid rgb(242 140 40 / 35%);
+  outline-offset: 3px;
+}
+
+/* ---------- Content ---------- */
+.main-shell {
+  background: var(--bg);
+}
+
+.content {
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+}
+
+.page-content,
+.content > section,
+.content > article {
+  border-radius: 0.75rem;
+}
+
+.page-content {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+/* Welcome: a calm white banner instead of a decorative hero */
+.welcome-card {
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: none;
+}
+
+.welcome-card::before,
+.welcome-card::after {
+  display: none;
+}
+
+.welcome-art {
+  display: none;
+}
+
+.welcome-kicker {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.welcome-card h2 {
+  margin-bottom: 0.4rem;
+  color: var(--ink);
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.welcome-card p {
+  color: var(--muted);
+}
+
+.primary-action {
+  border-radius: 0.6rem;
+  background: var(--accent);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+.primary-action:hover {
+  background: var(--accent);
+  box-shadow: none;
+  transform: none;
+}
+
+.primary-action:focus-visible {
+  outline: 3px solid rgb(242 140 40 / 45%);
+  outline-offset: 3px;
+}
+
+.section-heading {
+  margin-top: 1.75rem;
+}
+
+.section-heading h2 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.section-heading p {
+  color: var(--muted);
+}
+
+.metric-card {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+  transition: border-color 150ms ease;
+}
+
+.metric-card:hover {
+  border-color: #cfd7e2;
+  transform: none;
+  box-shadow: none;
+}
+
+.metric-state {
+  color: #4f5d72;
+  background: #eef1f5;
+}
+
+.metric-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-card {
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+  transition: border-color 150ms ease;
+}
+
+.workspace-card:hover {
+  border-color: #cfd7e2;
+}
+
+.page-footer {
+  color: #7d8999;
+}
+
+/* ---------- Mobile: sidebar becomes a top strip ---------- */
+@media (min-width: 861px) {
+  .admin-layout {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    z-index: 10;
+    width: 82px;
+    min-width: 82px;
+    overflow: hidden;
+    transition: width 260ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 260ms ease;
+  }
+
+  /* keep logo and status dot on the same line as the icons */
+  .sidebar .brand {
+    padding-inline: 0.25rem;
+  }
+
+  .sidebar-footer {
+    padding-left: 1.3rem;
+  }
+
+  .sidebar .brand-copy,
+  .sidebar .nav-caption,
+  .sidebar nav a span,
+  .sidebar-footer > span:not(.status-dot) {
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .admin-layout.sidebar-expanded .sidebar {
+    width: 252px;
+    min-width: 252px;
+    box-shadow: 12px 0 32px rgb(20 32 51 / 22%);
+  }
+
+  .admin-layout.sidebar-expanded .sidebar .brand-copy,
+  .admin-layout.sidebar-expanded .sidebar .nav-caption,
+  .admin-layout.sidebar-expanded .sidebar nav a span,
+  .admin-layout.sidebar-expanded .sidebar-footer > span:not(.status-dot) {
+    opacity: 1;
+    transition-delay: 120ms;
+  }
+}
+
+@media (max-width: 860px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: relative;
+    height: auto;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .nav-caption,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.35rem;
+    padding: 0.1rem 0.1rem 0.3rem;
+    scrollbar-width: thin;
+  }
+
+  .sidebar nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-layout *,
+  .admin-layout *::before,
+  .admin-layout *::after {
+    transition: none !important;
+  }
+}

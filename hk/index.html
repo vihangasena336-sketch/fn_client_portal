@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FORTUNE NEXT – MODULE – HOUSEKEEPING &amp; LAUNDRY</title>
+<meta name="theme-color" content="#F28C28">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-suite="hk">
+<header class="top">
+  <h1 class="sr-only">FORTUNE NEXT – MODULE – HOUSEKEEPING &amp; LAUNDRY</h1>
+  <div class="brand">
+    <div class="brand-stack">
+      <div class="logo logo-wordmark" aria-label="Fortune Next">FORTUNE NEXT</div>
+      <p class="sub">MODULE – HOUSEKEEPING &amp; LAUNDRY</p>
+    </div>
+  </div>
+  <div class="hotel">
+    <label for="hotel">Hotel name</label>
+    <input id="hotel" type="text" placeholder="Captured at login" readonly>
+    <span id="propertyCode" class="property-code">Property code not set</span>
+  </div>
+  <div class="actions">
+    <span id="saveStatus" class="save-status" role="status" aria-live="polite">Changes not saved yet</span>
+    <button class="btn sm progress-top" id="btnProgressTop" type="button">Progress</button>
+    <button class="btn" id="btnCheck" type="button">Check my entries</button>
+    <button class="btn primary" id="btnGen" type="button">Generate Excel</button>
+    <button class="btn ghost" id="btnMore" type="button" aria-haspopup="true">⋯</button>
+    <div class="menu" id="menu" hidden>
+      <button type="button" id="btnProgress">Progress overview</button>
+      <button type="button" id="btnClearPage">Delete all rows on current page</button>
+      <button type="button" id="btnSaveDraft">Save draft file</button>
+      <button type="button" id="btnLoadDraft">Open draft file</button>
+      <button type="button" id="btnResetAll">Clear everything in this module</button>
+    </div>
+    <input type="file" id="fileDraft" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="Screens"></nav>
+  <main class="main">
+    <div class="mobnav">
+      <button class="btn" id="mPrev" type="button" aria-label="Previous screen">‹</button>
+      <select id="mSel" aria-label="Choose screen"></select>
+      <button class="btn" id="mNext" type="button" aria-label="Next screen">›</button>
+    </div>
+    <div id="panel"></div>
+  </main>
+  <aside class="help" id="helpPanel" aria-label="What this is used for and how to fill this page"></aside>
+</div>
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle"></h2>
+    <div id="mBody"></div>
+    <div class="row-end" id="mFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="../admin-export-mode.js"></script>
+<script src="jszip.min.js"></script>
+<script src="config.js"></script>
+<script src="template.js"></script>
+<script src="upload.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

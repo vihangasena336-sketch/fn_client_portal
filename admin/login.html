@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F28C28">
+  <title>IDS Admin sign in | Fortune Next</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="admin-login-page">
+  <main class="login-split">
+
+    <!-- Brand side -->
+    <aside class="login-aside">
+      <a class="brand login-brand" href="../index.html" aria-label="Fortune Next property login">
+        <span class="brand-mark" aria-hidden="true">FN</span>
+        <span class="brand-copy">FORTUNE NEXT<small>IDS ADMINISTRATION</small></span>
+      </a>
+      <div class="aside-copy">
+        <h2>One console for every property.</h2>
+        <p>Manage users, units and access securely.</p>
+      </div>
+    </aside>
+
+    <!-- Form side -->
+    <section class="login-main">
+      <div class="admin-login-card" aria-labelledby="login-title">
+        <a class="brand login-brand-mobile" href="../index.html" aria-label="Fortune Next property login">
+          <span class="brand-mark" aria-hidden="true">FN</span>
+          <span class="brand-copy">FORTUNE NEXT<small>IDS ADMINISTRATION</small></span>
+        </a>
+
+        <h1 id="login-title">Welcome back</h1>
+        <p class="login-intro">Sign in with your IDS administrator account.</p>
+
+        <form id="admin-login-form" novalidate>
+          <div class="field">
+            <label for="admin-username">Username or email</label>
+            <input id="admin-username" name="username" type="text" maxlength="40" autocomplete="username" autocapitalize="off" spellcheck="false" aria-describedby="admin-username-hint" placeholder="admin@fortunenext.com" required>
+            <p class="field-hint" id="admin-username-hint">Use your username or an email address like name@example.com.</p>
+          </div>
+
+          <div class="field">
+            <label for="admin-password">Password</label>
+            <div class="password-field">
+              <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <p id="admin-login-error" class="login-error" role="alert" hidden></p>
+
+          <button id="admin-login-submit" class="primary-action login-submit" type="submit">
+            <span>Sign in to IDS Admin</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <p class="login-note">Administrator access is verified securely by the server.</p>
+        <a class="property-login-link" href="../index.html">Property user sign in</a>
+      </div>
+    </section>
+
+  </main>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

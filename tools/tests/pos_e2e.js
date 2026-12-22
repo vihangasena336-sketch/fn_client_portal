@@ -1,0 +1,28 @@
+const L=require('./lib.js');
+(async()=>{
+ const {b,ctx,p,errs}=await L.open(); await L.login(p,'Hotel Alpha','ALP'); await p.click('.mod[data-mod=pos]');
+ const f=p.frameLocator('#frame-pos'); await f.locator('#side button').first().waitFor();
+ const nav=async n=>{ await f.locator('#side button').nth(n-1).click(); await p.waitForTimeout(150); };
+ const paste=async(rows)=>{ await f.locator('#bPaste').click(); await f.locator('#pasteBox').fill(rows.map(r=>r.join('\t')).join('\n')); await f.locator('#mFoot button.primary').click(); await p.waitForTimeout(150); };
+ await nav(1); await paste([['COF','Coffee Shop','CoffeeShop','Normal','Yes','Yes','Nearer','1','F&B Service','Coffee Shop','Yes','No','Yes'],['IRD','In Room Dining','IRD','Room Service','Yes','Yes','Nearer','1','F&B Service','In Room Dining','Yes','No','Yes']]);
+ await nav(2); await paste([['SB','Sunrise Breakfast','SunBreak']]);
+ await nav(4); await paste([['COF','BF','1','07:00','11:00'],['COF','SB','2','11:00','15:00']]);
+ await nav(5); await paste([['COF','1','Auto Generation'],['IRD','2','Manual Entry']]);
+ await nav(6); await paste([['ACC','Accounts','Accounts']]);
+ await nav(7); await paste([['1','Salads','Salads'],['2','Soups','Soups']]);
+ await nav(8); await paste([['JHN','John','John']]);
+ await nav(9); await paste([['1','Salads','Salads'],['2','Soups','Soups']]);
+ await nav(10); await paste([['COF','1','4','Left Side']]);
+ await nav(11); await paste([['MKT','Main Kitchen','MainKitchn']]);
+ await nav(13); await paste([['COF','1','Ceaser Salad','CeaserSald','Salads','MKT','Salads','30','Food','1','1','Yes','Yes','Veg','Portions','INR','30'],['COF','2','Chicken Soup','ChicknSoup','Soups','MKT','Soups','28','Food','1','1','Yes','Yes','','Portions','INR','70']]);
+ await nav(14); await paste([['101','Platter Group']]);
+ await nav(15); await paste([['1','Hash Brown','5','Platter Group']]);
+ await nav(16); await f.locator('#panel tr[data-r] input[data-ci="0"]').first().fill('COF'); await f.locator('#panel tr[data-r] input[data-ci="2"]').first().fill('1'); await f.locator('#panel tr[data-r] input[data-ci="4"]').first().fill('Platter Group');
+ await f.locator('#btnCheck').dispatchEvent('click'); await p.waitForTimeout(300);
+ console.log('ERRORS:', (await f.locator('#mBody').innerText().catch(()=>'')).slice(0,500));
+ await p.screenshot({path:'/tmp/pos_chk.png'});
+ await f.locator('#mFoot button').first().click().catch(()=>{});
+ await f.locator('#btnGen').dispatchEvent('click'); await f.locator('#mFoot button.primary').click();
+ const dl=p.waitForEvent('download'); await f.locator('#mFoot button:has-text("Download")').click(); const d=await dl; await d.saveAs('/tmp/pos_out.xlsx'); console.log('downloaded',d.suggestedFilename());
+ await b.close(); console.log(errs.join('\n')||'no js errors');
+})();

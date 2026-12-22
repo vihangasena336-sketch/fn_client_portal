@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fortune Next – Data Entry Suite</title>
+<meta name="theme-color" content="#F28C28">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="suite.css">
+</head>
+<body class="locked suite">
+<div class="login" id="login">
+  <form class="lcard" id="loginForm" autocomplete="off" novalidate>
+    <div class="logo logo-wordmark" aria-hidden="true">FORTUNE NEXT</div>
+    <h1 class="lh">FORTUNE NEXT</h1>
+    <p class="lsub">DATA ENTRY SUITE</p>
+    <label for="lUser">Username or email</label>
+    <input id="lUser" type="text" maxlength="40" placeholder="Enter your username or email" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+    <label for="lPass">Password</label>
+    <input id="lPass" type="password" autocomplete="current-password" required>
+    <div class="lerr" id="lErr" role="alert" hidden></div>
+    <button class="btn primary" id="lGo" type="submit">Login</button>
+    <p class="admin-entry"><a href="admin/login.html">IDS administrator sign in</a></p>
+  </form>
+</div>
+
+<div class="vpick" id="vpick" role="dialog" aria-modal="true" aria-labelledby="vpT" hidden>
+  <div class="vcard">
+    <h2 id="vpT">Choose your IDS version</h2>
+    <p class="vsub">Fortune Next 7.0 &middot; only the modules of your version are shown. You can change this later from the version button at the top.</p>
+    <div class="vopts" id="vOpts" role="radiogroup" aria-label="IDS version"></div>
+    <div class="vadd" id="vAdd" hidden><h3>Extra modules you have purchased</h3><div class="vaddl" id="vAddList"></div></div>
+    <div class="vadd" id="vExpBox"><h3>Activation valid until (set by IDS)</h3><label class="vl">Date <input type="date" id="vExp" aria-label="Activation valid until"></label><p class="vsub" style="margin:6px 0 0;color:#b00020" id="vExpMsg"></p></div>
+    <div class="vadd" id="vLicBox" hidden><h3>Licence counts (set by IDS)</h3><p class="vsub" style="margin:0 0 8px">The customer can enter only this many rooms / outlets / venues. Anything more shows &ldquo;License count is exceeding&rdquo;.</p><div class="vaddl" id="vLic"></div></div>
+    <p class="vnote" id="vNote" hidden>Modules that get hidden keep their data; it comes back when you show them again.</p>
+    <div class="vbtn"><button type="button" class="btn" id="vCancel">Cancel</button><button type="button" class="btn primary" id="vOk">Continue</button></div>
+  </div>
+</div>
+<div class="vpick" id="upanel" role="dialog" aria-modal="true" aria-labelledby="uT" hidden>
+  <div class="vcard ucard">
+    <h2 id="uT">Users</h2>
+    <p class="vsub" id="uProp"></p>
+    <div class="utw"><table class="utab"><thead><tr><th>Username</th><th>Name</th><th>Designation</th><th>Restriction date</th><th>Status</th><th></th></tr></thead><tbody id="uRows"></tbody></table></div>
+    <h3 class="uh">User details</h3>
+    <div class="ugrid">
+      <label>First name<input id="uFirst" maxlength="40"></label><label>Last name<input id="uLast" maxlength="40"></label>
+      <label>Designation<input id="uDesig" maxlength="40"></label><label>Username (login)<input id="uName" maxlength="20" autocapitalize="off" spellcheck="false"></label>
+      <label>User restriction date<input id="uExp" type="date"></label><label id="uPasswordLabel">Initial password<input id="uPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>
+    </div>
+    <p class="vsub">Module access follows the modules enabled for this property.</p>
+    <p class="vsub" style="color:#b00020;min-height:18px" id="uMsg" role="status"></p>
+    <p class="vsub">Each user has an individual password. Use at least 12 characters; users can be given a new password by an IDS administrator.</p>
+    <div class="vbtn"><button type="button" class="btn" id="uNew" hidden>New user</button><button type="button" class="btn" id="uClose">Close</button><button type="button" class="btn primary" id="uSave">Create user</button></div>
+  </div>
+</div>
+<div class="vpick" id="spanel" role="dialog" aria-modal="true" aria-labelledby="sT" hidden>
+  <div class="vcard ucard">
+    <h2 id="sT">Server (central SQL database)</h2>
+    <p class="vsub" id="sSub"></p>
+    <label class="vl">API address<input id="sApi" spellcheck="false" autocapitalize="off" placeholder="http://localhost:3000"></label>
+    <div class="vbtn" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" class="btn" id="sTest">Test connection</button><button type="button" class="btn primary" id="sSave">Save this module to server</button><button type="button" class="btn" id="sLoad">Load this module from server</button><button type="button" class="btn" id="sClose">Close</button></div>
+    <p class="vsub">Front Office only: rows that pass "Check my entries" are saved. Saving replaces the server copy of Front Office for this property. Loading replaces all Front Office screens with the server copy, including empty screens.</p>
+    <pre class="slog" id="sLog" role="status" aria-live="polite">Not connected yet.</pre>
+  </div>
+</div>
+<header class="ubar" id="ubar">
+  <div class="ub-brand"><span class="logo logo-wordmark" aria-label="Fortune Next">FORTUNE NEXT</span></div>
+  <div class="ub-user"><span class="ub-hotel" id="ubHotel"></span><span class="ub-code" id="ubCode"></span></div>
+  <div class="ub-actions"><button class="btn sm vchip" id="ubVer" type="button" title="Change IDS version / add modules">Version ▾</button><button class="btn sm" id="ubSrv" type="button" title="Save to / load from the central SQL database">Server</button><button class="btn sm" id="ubUsers" type="button" title="Create and manage users of this property">Users</button><span class="ub-name" id="ubUser">User: IDS</span><button class="btn sm" id="ubOut" type="button">Save &amp; exit</button></div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Modules">
+  <button type="button" class="mod" data-mod="gs" aria-label="General Setup" data-tip="General Setup" title="General Setup">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.3-.1-1.6 1.7-1.3-1.7-3-2 .8a7.6 7.6 0 0 0-1.4-.8l-.3-2.1h-3.4l-.3 2.1c-.5.2-1 .5-1.4.8l-2-.8-1.7 3 1.7 1.3-.1 1.6.1 1.6-1.7 1.3 1.7 3 2-.8c.4.3.9.6 1.4.8l.3 2.1h3.4l.3-2.1c.5-.2 1-.5 1.4-.8l2 .8 1.7-3-1.7-1.3Z"/></svg></button>
+  <button type="button" class="mod" data-mod="fo" aria-label="Front Office" data-tip="Front Office" title="Front Office">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5.5L12 3l8 2.5V21h-6v-5h-4v5H4Zm3-12h2.5V7H7v2Zm3.8 0h2.5V7h-2.5v2Zm3.8 0h2.5V7h-2.5v2ZM7 12.5h2.5v-2H7v2Zm3.8 0h2.5v-2h-2.5v2Zm3.8 0h2.5v-2h-2.5v2Z"/></svg></button>
+  <button type="button" class="mod" data-mod="pos" aria-label="Point of Sale" data-tip="Point of Sale (POS)" title="Point of Sale (POS)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l1 4H6l1-4Zm-2 5h14v3H5V8Zm1 4h12l-1 9H7l-1-9Zm3 2v5h2v-5H9Zm4 0v5h2v-5h-2Z"/></svg></button>
+  <button type="button" class="mod" data-mod="acr" aria-label="Accounts Receivables" data-tip="Accounts Receivables" title="Accounts Receivables">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5ZM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14ZM9 7h6v2H9V7Zm7 0h2v2h-2V7ZM9 10h6v2H9v-2Zm7 0h2v2h-2v-2Z"/></svg></button>
+  <button type="button" class="mod" data-mod="fin" aria-label="Financial Management" data-tip="Financial Management" title="Financial Management">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v7h3v-7H4Zm6 0v7h3v-7h-3ZM2 22h19v-3H2v3Zm14-12v7h3v-7h-3Zm-4.5-9L2 6v2h19V6l-9.5-5Z"/></svg></button>
+  <button type="button" class="mod" data-mod="hk" aria-label="Housekeeping &amp; Laundry" data-tip="Housekeeping &amp; Laundry" title="Housekeeping &amp; Laundry">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.17 16.83a4 4 0 0 0 5.66 0 4 4 0 0 0 0-5.66l-5.66 5.66ZM18 2.01 6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-1.99ZM10 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM7 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 16a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z"/></svg></button>
+  <button type="button" class="mod" data-mod="bqt" aria-label="Banquets" data-tip="Banquets" title="Banquets">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20v2H2v-2Zm11.84-9.21A2 2 0 0 0 12 5a2 2 0 0 0-1.84 2.79C6.25 8.6 3.27 11.93 3 16h18c-.27-4.07-3.25-7.4-7.16-8.21Z"/></svg></button>
+  <button type="button" class="mod" data-mod="mm" aria-label="Materials Management" data-tip="Materials Management" title="Materials Management">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2Zm-5 12H9v-2h6v2Zm5-7H4V4l16-.02V7Z"/></svg></button>
+  <button type="button" class="mod" data-mod="hr" aria-label="HR &amp; Payroll" data-tip="HR &amp; Payroll" title="HR &amp; Payroll">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3Zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg></button>
+  <button type="button" class="mod" data-mod="mnt" aria-label="Maintenance Management" data-tip="Maintenance Management" title="Maintenance Management">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22.7 19-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z"/></svg></button>
+</nav>
+<div class="mhead"><h1 id="mhead">FORTUNE NEXT – MODULE – GENERAL SETUP</h1><span class="mnote" id="mnote"></span>
+  <div class="mctl" id="mctl" hidden>
+    <span class="mstat" id="mStat" role="status" aria-live="polite"></span>
+    <button class="btn sm" id="mProg" type="button">Progress</button>
+    <button class="btn sm" id="mCheck" type="button">Check my entries</button>
+    <button class="btn sm primary" id="mGen" type="button">Generate Excel</button>
+    <span class="mmw"><button class="btn sm ghost" id="mMore" type="button" aria-haspopup="true" aria-label="More options">⋯</button>
+      <div class="mmenu" id="mMenu" hidden>
+        <button type="button" data-t="btnProgress">Progress overview</button>
+        <button type="button" data-t="btnClearPage">Delete all rows on current page</button>
+        <button type="button" data-t="btnSaveDraft">Save draft file</button>
+        <button type="button" data-t="btnLoadDraft">Open draft file</button>
+        <button type="button" data-t="btnResetAll">Clear everything in this module</button>
+      </div></span>
+  </div></div>
+<main class="frames" id="frames"><div class="vpick noacc" id="noAcc" role="alert" hidden><div class="vcard"><h2 id="naT"></h2><p class="vsub" id="naP"></p><p class="vsub">Use <b>Save &amp; exit</b> and login again with the correct user.</p></div></div></main>
+<script src="fn_schema.js"></script>
+<script src="mm/config.js"></script>
+<script src="bqt/config.js"></script>
+<script src="hk/config.js"></script>
+<script src="hr/config.js"></script>
+<script src="pos/config.js"></script>
+<script src="acr/config.js"></script>
+<script src="suite.js"></script>
+</body>
+</html>

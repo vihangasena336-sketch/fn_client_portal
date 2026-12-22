@@ -1,0 +1,36 @@
+const L=require('./lib.js'); let pass=0,fail=0; const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(x?' — '+x:''));c?pass++:fail++};
+(async()=>{
+ const {b,ctx,p,errs}=await L.open(); await L.login(p,'Hotel Alpha','ALP'); await p.click('.mod[data-mod=pos]');
+ const f=p.frameLocator('#frame-pos'); await f.locator('#side button').first().waitFor(); p.on('dialog',d=>d.accept());
+ const fr=p.frames().find(x=>x.url().includes('/pos/'));
+ const nav=async n=>{ await f.locator('#side button').nth(n-1).click(); await p.waitForTimeout(200); };
+ const paste=async rows=>{ await f.locator('#bPaste').click(); await f.locator('#pasteBox').fill(rows.map(r=>r.join('\t')).join('\n')); await f.locator('#mFoot button.primary').click(); await p.waitForTimeout(200); };
+ await nav(1); await paste([['COF','Coffee Shop','CoffeeShop','Normal','Yes','Yes','Nearer','1','F&B Service','Coffee Shop','Yes','No','Yes']]);
+ await nav(7); await paste([['1','Soup','Soup'],['2','Starter','Starter'],['3','Main Course','MainCourse'],['4','Dessert','Dessert']]);
+ await nav(9); await paste([['1','Soups','Soups'],['2','Starters','Starters'],['3','Main Course','MainCourse'],['4','Desserts','Desserts']]); await nav(11); await paste([['MKT','Main Kitchen','MainKitchn']]);
+ await nav(13); await f.locator('[data-mmv=import]').click(); await p.waitForTimeout(200);
+ const [dl]=await Promise.all([p.waitForEvent('download'),f.locator('#mmTpl').click()]); await dl.saveAs('/tmp/IDS_Menu_Template.xlsx');
+ const hdr=require('child_process').execSync(`python3 -c "import openpyxl;ws=openpyxl.load_workbook('/tmp/IDS_Menu_Template.xlsx').active;print([c.value for c in ws[1]], ws.max_row)"`).toString().trim(); ok('template columns',hdr==="['Outlet Code', 'Item Code', 'Item Name', 'Menu Group', 'Touch Screen Group', 'Kitchen', 'Menu Type', 'Cost %', 'Rate'] 1",hdr);
+ await f.locator('#mmExcel').setInputFiles('/tmp/IDS_Menu_Template.xlsx'); await p.waitForTimeout(500);
+ ok('empty template: asks to map Name / nothing to add',await f.locator('#xAdd').count()===0||await f.locator('#xAdd').isDisabled());
+ await f.locator('#xCancel').click().catch(()=>{});
+ await f.locator('#mmExcel').setInputFiles(process.env.SAMPLE||'/tmp/IDS_Menu_Sample.xlsx'); await p.waitForTimeout(500);
+ const mapped=await f.locator('[data-xm]').evaluateAll(a=>a.filter(s=>s.value!=='').map(s=>s.dataset.xm+'='+s.options[s.selectedIndex].text).join(' | ')); console.log(mapped);
+ ok('9 columns auto-mapped',['B=','C=','D=','F=','H=','G=','J=','I=','R='].every(k=>mapped.includes(k)),mapped);
+ await f.locator('#xAdd').click(); await p.waitForTimeout(500);
+ ok('auto-prepared: final review shown straight after upload',await f.locator('#mmConfirm').count()===1);
+ const rows=await fr.evaluate(()=>{const A=window.__idsApi,m=A.BY.menu_master;return A.S.mm.stage.map(r=>m.cols.map((c,i)=>r.v[i]))});
+ const hd=await fr.evaluate(()=>window.__idsApi.BY.menu_master.cols.map(c=>c.c).join('')); const ix=l=>hd.indexOf(l);
+ ok('12 items',rows.length===12);
+ ok('defaults: bill 1, print order 1, discount Yes, NC Yes',rows.every(r=>r[ix('K')]==='1'&&r[ix('L')]==='1'&&r[ix('M')]==='Yes'&&r[ix('N')]==='Yes'),rows[0].join('/'));
+ ok('menu type from file (Soft Drink on last)',rows[11][ix('J')]==='Soft Drink'&&rows[0][ix('J')]==='Food');
+ const codes=rows.map(r=>+r[ix('C')]); ok('item codes (file or auto), unique, per-group blocks',new Set(codes).size===12&&codes[0]===1001&&codes[3]===1101&&codes[6]===1201&&codes[9]===1301,codes.join()); ok('outlet from file',rows.every(r=>r[ix('B')]==='COF'));
+ ok('all mandatory filled',rows.every(r=>r.every((v,i)=>v!==''||hd[i]==='O')));
+ ok('0 issues',(await f.locator('#mmCheck').innerText()).includes('(0 issue'),await f.locator('#mmCheck').innerText());
+ // edit one item before confirm
+ await f.locator('#mmConfirm').click(); await p.waitForTimeout(500);
+ ok('12 items in Menu Master & valid',await fr.evaluate(()=>window.__ids.rowsOf(window.__ids.BY.menu_master).length===12&&window.__ids.validateModule('menu_master').list.length===0));
+ ok('tab named Edit menu',/Edit menu \(12\)/.test(await f.locator('.tabs').innerText()),await f.locator('.tabs').innerText());
+ ok('edit hint shown',(await f.locator('.info',{hasText:'This is your final menu'}).count())>=1);
+ ok('no js errors',errs.length===0,errs.join(';')); console.log(pass,'pass',fail,'fail'); await b.close();
+})();
